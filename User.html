@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>goduguworld | Forex & Crypto Client Trading Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        darkbg: {
+                            950: '#060a12',
+                            900: '#0c1220',
+                            850: '#121a2d',
+                            800: '#19243d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        @keyframes pulseGreen {
+            0%, 100% { background-color: rgba(16, 185, 129, 0.12); }
+            50% { background-color: rgba(16, 185, 129, 0.3); }
+        }
+        @keyframes pulseRed {
+            0%, 100% { background-color: rgba(244, 63, 94, 0.12); }
+            50% { background-color: rgba(244, 63, 94, 0.3); }
+        }
+        .flash-up { animation: pulseGreen 0.45s ease-out; }
+        .flash-down { animation: pulseRed 0.45s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-darkbg-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-amber-500/30">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-16 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- MAINTENANCE MODE LOCK OVERLAY (SYNCED WITH gw_settings)               -->
+    <!-- ===================================================================== -->
+    <div id="maintenance-overlay" class="hidden fixed inset-0 z-[65] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-darkbg-900 border border-amber-500/40 rounded-3xl p-8 text-center shadow-2xl flex flex-col items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <i data-lucide="wrench" class="w-8 h-8"></i>
+            </div>
+            <div class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 text-xs font-bold uppercase tracking-wider">
+                Scheduled Server Maintenance
+            </div>
+            <h2 class="text-2xl font-extrabold text-white">System Under Maintenance</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+                <strong class="text-amber-400">goduguworld</strong> liquidity & trading servers are currently undergoing scheduled maintenance by the administrator. Your funds and open positions remain completely safe.
+            </p>
+            <button onclick="manualSyncAll(true)" class="mt-2 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Check Status Again
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. CLIENT AUTHENTICATION SCREEN (LOGIN / REGISTER / FORGOT PASSWORD)  -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-slate-100 via-white to-amber-50/40 dark:from-darkbg-950 dark:via-darkbg-900 dark:to-darkbg-950">
+        
+        <!-- Top Right Controls -->
+        <div class="fixed top-4 right-4 flex items-center gap-2 z-20">
+            <button onclick="openSupabaseModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-darkbg-850 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-amber-500 transition">
+                <span id="auth-db-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="auth-db-label">Demo Cloud Mode</span>
+            </button>
+            <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-white dark:bg-darkbg-850 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-amber-500 transition" title="Toggle Dark / White Mode">
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+            </button>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="w-full max-w-md bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg shadow-amber-500/25 mb-3">
+                    GW
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">
+                    godugu<span class="text-amber-500">world</span>
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Global Forex & Crypto Client Trading Terminal</p>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-darkbg-950 rounded-xl border border-slate-200 dark:border-slate-800 mb-6 text-xs font-semibold">
+                <button id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white dark:bg-darkbg-800 text-amber-600 dark:text-amber-400 shadow-xs transition">
+                    Client Login
+                </button>
+                <button id="tab-auth-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                    Register
+                </button>
+                <button id="tab-auth-reset" onclick="switchAuthTab('reset')" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                    Reset Pwd
+                </button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="form-login" onsubmit="handleClientLogin(event)" class="flex flex-col gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Email Address</label>
+                    <input type="email" id="login-email" required value="client@goduguworld.com" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Password</label>
+                        <button type="button" onclick="switchAuthTab('reset')" class="text-xs text-amber-600 dark:text-amber-400 hover:underline">Forgot Password?</button>
+                    </div>
+                    <input type="password" id="login-password" required value="Client@123" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition mt-1">
+                    Sign In to Trading Terminal
+                </button>
+                <button type="button" onclick="demoClientLogin()" class="w-full py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold text-xs transition">
+                    ⚡ 1-Click Demo Client Login
+                </button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="form-register" onsubmit="handleClientRegister(event)" class="hidden flex-col gap-3.5">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Full Name</label>
+                    <input type="text" id="reg-name" required placeholder="e.g. Kiran Kumar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Email Address</label>
+                    <input type="email" id="reg-email" required placeholder="kiran@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Mobile Number</label>
+                    <input type="tel" id="reg-phone" required placeholder="+91 98480 12345" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Create Password</label>
+                    <input type="password" id="reg-password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition mt-1">
+                    Create Free Trading Account
+                </button>
+            </form>
+
+            <!-- FORGOT / RESET PASSWORD FORM -->
+            <form id="form-reset" onsubmit="handleClientPasswordReset(event)" class="hidden flex-col gap-3.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Verify your registered Email and Mobile Number to reset your password in <code class="text-amber-500">gw_users</code>.
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Registered Email</label>
+                    <input type="email" id="reset-email" required placeholder="client@goduguworld.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Registered Phone</label>
+                    <input type="tel" id="reset-phone" required placeholder="+91 98480 00000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">New Password</label>
+                    <input type="password" id="reset-new-pwd" required minlength="6" placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition mt-1">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN CLIENT PORTAL APPLICATION                                     -->
+    <!-- ===================================================================== -->
+    <div id="client-app" class="hidden min-h-screen flex flex-col pb-20 lg:pb-0">
+        
+        <!-- Top Navigation Header -->
+        <header class="h-16 bg-white/90 dark:bg-darkbg-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+            <div class="max-w-[1550px] mx-auto px-4 h-full flex items-center justify-between gap-3">
+                
+                <!-- Brand & Desktop Nav Links -->
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-base shadow">
+                            GW
+                        </div>
+                        <span class="font-extrabold text-lg tracking-tight">godugu<span class="text-amber-500">world</span></span>
+                    </div>
+
+                    <!-- Desktop Navigation Tabs -->
+                    <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-darkbg-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                        <button onclick="switchSection('trade')" id="dnav-trade" class="px-3.5 py-2 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs flex items-center gap-2">
+                            <i data-lucide="candlestick-chart" class="w-4 h-4"></i> Trade Terminal
+                        </button>
+                        <button onclick="switchSection('wallet')" id="dnav-wallet" class="px-3.5 py-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-2">
+                            <i data-lucide="wallet" class="w-4 h-4"></i> Deposit / Withdraw
+                        </button>
+                        <button onclick="switchSection('kyc')" id="dnav-kyc" class="px-3.5 py-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-2">
+                            <i data-lucide="badge-check" class="w-4 h-4"></i> KYC Verification
+                        </button>
+                        <button onclick="switchSection('profile')" id="dnav-profile" class="px-3.5 py-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-2">
+                            <i data-lucide="user-cog" class="w-4 h-4"></i> Profile & Security
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Right Wallets & Cloud Sync Controls -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Dual Wallet Display Pill -->
+                    <div onclick="switchSection('wallet')" class="cursor-pointer flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 hover:border-amber-500 transition">
+                        <div>
+                            <div class="text-[9px] uppercase font-bold text-slate-400">USDT Wallet</div>
+                            <div id="hdr-usdt-bal" class="font-mono text-xs sm:text-sm font-bold text-emerald-500 tabular-nums">$0.00</div>
+                        </div>
+                        <div class="h-5 w-[1px] bg-slate-300 dark:bg-slate-800"></div>
+                        <div class="hidden sm:block">
+                            <div class="text-[9px] uppercase font-bold text-slate-400">INR Wallet</div>
+                            <div id="hdr-inr-bal" class="font-mono text-xs sm:text-sm font-bold text-amber-500 tabular-nums">₹0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Sync Now Button -->
+                    <button onclick="manualSyncAll(true)" title="Sync Balances & Approvals from Admin" class="p-2 rounded-xl bg-slate-100 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-slate-600 dark:text-slate-300 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Supabase Status Badge -->
+                    <button onclick="openSupabaseModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-amber-500 transition">
+                        <span id="hdr-db-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="hdr-db-label" class="hidden md:inline">Demo Cloud Mode</span>
+                    </button>
+
+                    <!-- Dark / White Mode Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 hover:border-amber-500 transition" title="Dark / White Mode">
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Suspended Account Warning Banner -->
+        <div id="user-suspended-banner" class="hidden bg-rose-600 text-white px-4 py-2 text-xs font-semibold text-center">
+            Your account status is currently SUSPENDED by Admin. Trading and withdrawals are restricted.
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 1: LIVE FOREX & CRYPTO TRADING TERMINAL                   -->
+        <!-- ================================================================= -->
+        <main id="sec-trade" class="client-section max-w-[1550px] w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+            
+            <!-- Live Market Ticker Strip (5 Pairs) -->
+            <div id="market-ticker-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+
+            <!-- Main Workspace: Chart + Positions (8 Cols) & Order Box (4 Cols) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                
+                <!-- Chart & Positions Column -->
+                <div class="lg:col-span-8 flex flex-col gap-4">
+                    
+                    <!-- Chart Card -->
+                    <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 id="chart-pair-title" class="font-extrabold text-base sm:text-lg">EUR/USD</h2>
+                                    <span id="chart-pair-name" class="text-xs text-slate-500">Euro / US Dollar</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs font-mono mt-0.5">
+                                    <span class="text-slate-500">Bid: <strong id="chart-bid" class="text-rose-500">1.08420</strong></span>
+                                    <span class="text-slate-500">Ask: <strong id="chart-ask" class="text-emerald-500">1.08435</strong></span>
+                                    <span class="text-slate-500">Live Equity: <strong id="chart-equity" class="text-amber-500">$0.00</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Candle vs Line Switcher -->
+                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-darkbg-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                                <button id="btn-type-candle" onclick="setChartType('candle')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs">Candles</button>
+                                <button id="btn-type-line" onclick="setChartType('line')" class="px-2.5 py-1 rounded-lg text-slate-500">Line</button>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas -->
+                        <div class="relative w-full h-[260px] sm:h-[330px] bg-slate-50 dark:bg-darkbg-950 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <canvas id="priceCanvas" class="w-full h-full block"></canvas>
+                            <span class="absolute top-2.5 left-3 px-2 py-0.5 rounded bg-slate-900/80 text-emerald-400 font-mono text-[10px] flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> REALTIME FEED
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Open Positions & Trade History Card -->
+                    <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                        <div class="flex items-center justify-between px-4 pt-3 border-b border-slate-200 dark:border-slate-800">
+                            <div class="flex gap-5">
+                                <button onclick="switchTradeListTab('open')" id="tab-trades-open" class="pb-3 text-xs sm:text-sm font-bold border-b-2 border-amber-500 text-amber-500">
+                                    Open Positions (<span id="count-open-trades">0</span>)
+                                </button>
+                                <button onclick="switchTradeListTab('closed')" id="tab-trades-closed" class="pb-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500">
+                                    Trade History (<span id="count-closed-trades">0</span>)
+                                </button>
+                            </div>
+                            <div class="pb-2 text-xs font-mono">
+                                Floating P&L: <strong id="floating-pnl-total" class="text-slate-400">$0.00</strong>
+                            </div>
+                        </div>
+
+                        <!-- Open Positions Table -->
+                        <div id="panel-trades-open" class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-darkbg-950/40">
+                                        <th class="py-2.5 px-4">Pair</th>
+                                        <th class="py-2.5 px-3">Side</th>
+                                        <th class="py-2.5 px-3">Lot</th>
+                                        <th class="py-2.5 px-3">Entry → Live</th>
+                                        <th class="py-2.5 px-3">SL / TP</th>
+                                        <th class="py-2.5 px-3">Live P&L</th>
+                                        <th class="py-2.5 px-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-open-trades" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs font-mono"></tbody>
+                            </table>
+                            <div id="empty-open-trades" class="py-8 text-center text-xs text-slate-500">
+                                No open trades. Place a micro-lot Buy or Sell order to begin.
+                            </div>
+                        </div>
+
+                        <!-- Closed History Table -->
+                        <div id="panel-trades-closed" class="hidden overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-darkbg-950/40">
+                                        <th class="py-2.5 px-4">Pair</th>
+                                        <th class="py-2.5 px-3">Side</th>
+                                        <th class="py-2.5 px-3">Lot</th>
+                                        <th class="py-2.5 px-3">Entry → Exit</th>
+                                        <th class="py-2.5 px-4 text-right">Settled P&L</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-closed-trades" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs font-mono"></tbody>
+                            </table>
+                            <div id="empty-closed-trades" class="py-8 text-center text-xs text-slate-500">
+                                No closed trades yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Order Execution Panel -->
+                <div class="lg:col-span-4 flex flex-col gap-4">
+                    <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                                <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i> Market Execution
+                            </h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 font-bold">1:100 Lev</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Trading Instrument</label>
+                            <select id="order-pair-select" onchange="selectPair(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm font-bold focus:outline-none focus:border-amber-500">
+                                <option value="EUR/USD">EUR/USD — Euro / US Dollar</option>
+                                <option value="USD/INR">USD/INR — US Dollar / Rupee</option>
+                                <option value="GBP/USD">GBP/USD — British Pound / USD</option>
+                                <option value="XAU/USD">XAU/USD — Gold Spot / USD</option>
+                                <option value="BTC/USDT">BTC/USDT — Bitcoin / Tether</option>
+                            </select>
+                        </div>
+
+                        <!-- Micro-Lot Control -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-semibold text-slate-500">Lot Size (Min 0.01 = $0.10)</span>
+                                <span id="order-margin-display" class="font-mono font-bold text-amber-500">Margin: $0.10</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="stepLot(-0.01)" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-darkbg-850 border border-slate-200 dark:border-slate-800 font-bold">-</button>
+                                <input type="number" id="order-lot-input" value="0.01" min="0.01" max="50" step="0.01" oninput="updateOrderSummary()" class="flex-1 h-10 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-center font-mono font-bold text-sm">
+                                <button type="button" onclick="stepLot(0.01)" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-darkbg-850 border border-slate-200 dark:border-slate-800 font-bold">+</button>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 mt-2">
+                                <button type="button" onclick="setLotValue(0.01)" class="py-1 rounded-lg bg-slate-100 dark:bg-darkbg-950 text-[11px] font-mono hover:border-amber-500 border border-transparent">0.01</button>
+                                <button type="button" onclick="setLotValue(0.05)" class="py-1 rounded-lg bg-slate-100 dark:bg-darkbg-950 text-[11px] font-mono hover:border-amber-500 border border-transparent">0.05</button>
+                                <button type="button" onclick="setLotValue(0.10)" class="py-1 rounded-lg bg-slate-100 dark:bg-darkbg-950 text-[11px] font-mono hover:border-amber-500 border border-transparent">0.10</button>
+                                <button type="button" onclick="setLotValue(1.00)" class="py-1 rounded-lg bg-slate-100 dark:bg-darkbg-950 text-[11px] font-mono hover:border-amber-500 border border-transparent">1.00</button>
+                            </div>
+                        </div>
+
+                        <!-- Optional Stop Loss & Take Profit -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Stop Loss (Optional)</label>
+                                <input type="number" id="order-sl-input" step="any" placeholder="0.0000" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Take Profit (Optional)</label>
+                                <input type="number" id="order-tp-input" step="any" placeholder="0.0000" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-xs">
+                            </div>
+                        </div>
+
+                        <!-- Free Margin Bar -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 flex justify-between text-xs">
+                            <span class="text-slate-500">Available USDT Margin:</span>
+                            <span id="order-avail-usdt" class="font-mono font-bold text-emerald-500">$0.00</span>
+                        </div>
+
+                        <!-- SELL & BUY BUTTONS -->
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button onclick="placeMarketOrder('SELL')" class="p-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white text-left shadow-lg shadow-rose-950/30 transition">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-rose-200">Sell Market</div>
+                                <div id="btn-sell-quote" class="font-mono font-extrabold text-base sm:text-lg tabular-nums mt-0.5">1.08420</div>
+                            </button>
+                            <button onclick="placeMarketOrder('BUY')" class="p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-left shadow-lg shadow-emerald-950/30 transition">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Buy Market</div>
+                                <div id="btn-buy-quote" class="font-mono font-extrabold text-base sm:text-lg tabular-nums mt-0.5">1.08435</div>
+                            </button>
+                        </div>
+
+                        <button onclick="switchSection('wallet')" class="w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold transition">
+                            + Top Up Wallet via UPI / USDT (BEP-20)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 2: WALLET (UPI & USDT BEP-20 DEPOSIT & WITHDRAWAL)        -->
+        <!-- ================================================================= -->
+        <main id="sec-wallet" class="client-section hidden max-w-[1200px] w-full mx-auto p-4 sm:p-6 flex flex-col gap-6">
+            
+            <!-- Dual Wallet Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-gradient-to-br from-slate-900 to-slate-850 border border-slate-800 rounded-3xl p-6 text-white shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">USDT Trading Wallet (BEP-20)</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold">BSC / BEP20</span>
+                    </div>
+                    <div id="wallet-usdt-balance" class="text-3xl sm:text-4xl font-extrabold font-mono text-emerald-400 mt-3 tabular-nums">$0.00</div>
+                    <p class="text-xs text-slate-400 mt-2">Used for Forex & Crypto live trading margin and instant P&L settlement.</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-slate-850 border border-slate-800 rounded-3xl p-6 text-white shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">INR Fiat Wallet (UPI Instant)</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-bold">UPI / IMPS</span>
+                    </div>
+                    <div id="wallet-inr-balance" class="text-3xl sm:text-4xl font-extrabold font-mono text-amber-400 mt-3 tabular-nums">₹0.00</div>
+                    <p class="text-xs text-slate-400 mt-2">Approved INR deposits & withdrawals synced directly with Super Admin.</p>
+                </div>
+            </div>
+
+            <!-- Deposit & Withdrawal Forms Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- DEPOSIT CARD -->
+                <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="arrow-down-circle" class="w-5 h-5 text-emerald-500"></i> Deposit Funds
+                        </h3>
+                        <div class="flex bg-slate-100 dark:bg-darkbg-950 p-1 rounded-xl text-xs font-bold">
+                            <button type="button" id="dep-tab-upi" onclick="setDepositMethod('UPI')" class="px-3 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs">UPI (INR)</button>
+                            <button type="button" id="dep-tab-bep20" onclick="setDepositMethod('USDT_BEP20')" class="px-3 py-1 rounded-lg text-slate-500">USDT BEP-20</button>
+                        </div>
+                    </div>
+
+                    <!-- Admin Receiving Info Box -->
+                    <div id="dep-upi-box" class="p-4 rounded-2xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 flex flex-col gap-3">
+                        <div class="flex items-center gap-3">
+                            <!-- Clean Inline SVG QR Visual -->
+                            <div class="w-16 h-16 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center border border-slate-200">
+                                <svg viewBox="0 0 36 36" class="w-full h-full fill-slate-900">
+                                    <rect x="2" y="2" width="10" height="10" rx="1"/><rect x="4" y="4" width="6" height="6" fill="white"/><rect x="5" y="5" width="4" height="4"/>
+                                    <rect x="24" y="2" width="10" height="10" rx="1"/><rect x="26" y="4" width="6" height="6" fill="white"/><rect x="27" y="5" width="4" height="4"/>
+                                    <rect x="2" y="24" width="10" height="10" rx="1"/><rect x="4" y="26" width="6" height="6" fill="white"/><rect x="5" y="27" width="4" height="4"/>
+                                    <rect x="15" y="4" width="4" height="4"/><rect x="15" y="14" width="6" height="6"/><rect x="24" y="16" width="8" height="4"/><rect x="16" y="25" width="5" height="7"/><rect x="26" y="24" width="6" height="6"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[11px] text-slate-500 font-semibold">Official goduguworld UPI ID:</div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <code id="display-admin-upi" class="font-mono font-bold text-sm text-amber-500 truncate">goduguworld@upi</code>
+                                    <button type="button" onclick="copyText('display-admin-upi')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-bold hover:bg-amber-500/25">Copy</button>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-1">Pay via PhonePe, GPay, Paytm & enter 12-digit UTR below.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dep-bep20-box" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Network: <strong class="text-emerald-500">BNB Smart Chain (BEP-20)</strong></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-white dark:bg-darkbg-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <code id="display-admin-bep20" class="font-mono text-xs text-emerald-500 break-all">0x9A8B7C6D5E4F3A2B1C0D9E8F7A6B5C4D3E2F1A0B</code>
+                            <button type="button" onclick="copyText('display-admin-bep20')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-xs font-bold shrink-0">Copy</button>
+                        </div>
+                        <div class="text-[11px] text-slate-400">Send only USDT (BEP-20) and paste your TxHash below.</div>
+                    </div>
+
+                    <form onsubmit="submitDepositRequest(event)" class="flex flex-col gap-3">
+                        <div>
+                            <label id="dep-amount-label" class="block text-xs font-semibold mb-1">Deposit Amount (INR ₹)</label>
+                            <input type="number" id="dep-amount-input" required min="1" step="any" placeholder="e.g. 5000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label id="dep-ref-label" class="block text-xs font-semibold mb-1">12-Digit UPI UTR Reference Number</label>
+                            <input type="text" id="dep-ref-input" required placeholder="e.g. 432198765432" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition mt-1">
+                            Submit Deposit for Admin Approval
+                        </button>
+                    </form>
+                </div>
+
+                <!-- WITHDRAWAL CARD -->
+                <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="arrow-up-circle" class="w-5 h-5 text-rose-500"></i> Withdraw Funds
+                        </h3>
+                        <div class="flex bg-slate-100 dark:bg-darkbg-950 p-1 rounded-xl text-xs font-bold">
+                            <button type="button" id="wit-tab-upi" onclick="setWithdrawMethod('UPI')" class="px-3 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs">UPI (INR)</button>
+                            <button type="button" id="wit-tab-bep20" onclick="setWithdrawMethod('USDT_BEP20')" class="px-3 py-1 rounded-lg text-slate-500">USDT BEP-20</button>
+                        </div>
+                    </div>
+
+                    <form onsubmit="submitWithdrawRequest(event)" class="flex flex-col gap-3.5">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 flex justify-between text-xs">
+                            <span class="text-slate-500">Available for Payout:</span>
+                            <span id="wit-avail-balance" class="font-mono font-bold text-amber-500">₹0.00</span>
+                        </div>
+
+                        <div>
+                            <label id="wit-amount-label" class="block text-xs font-semibold mb-1">Withdrawal Amount (INR ₹)</label>
+                            <input type="number" id="wit-amount-input" required min="1" step="any" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-sm">
+                        </div>
+
+                        <div>
+                            <label id="wit-dest-label" class="block text-xs font-semibold mb-1">Your Receiving UPI ID</label>
+                            <input type="text" id="wit-dest-input" required placeholder="e.g. yourname@okicici" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-sm">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition mt-2">
+                            Request Instant Payout
+                        </button>
+                        <p class="text-[11px] text-slate-400 text-center">
+                            Payout requests appear immediately in the Super Admin queue.
+                        </p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Live Deposit & Withdrawal History Table -->
+            <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-base">Deposit & Withdrawal History</h3>
+                    <button onclick="manualSyncAll(true)" class="text-xs font-semibold text-amber-500 hover:underline flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Status
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                <th class="py-2.5 px-3">Type</th>
+                                <th class="py-2.5 px-3">Method</th>
+                                <th class="py-2.5 px-3">Amount</th>
+                                <th class="py-2.5 px-3">UTR / Address / TxHash</th>
+                                <th class="py-2.5 px-3">Admin Status</th>
+                                <th class="py-2.5 px-3 text-right">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-wallet-history" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 3: KYC VERIFICATION                                       -->
+        <!-- ================================================================= -->
+        <main id="sec-kyc" class="client-section hidden max-w-[800px] w-full mx-auto p-4 sm:p-6 flex flex-col gap-5">
+            <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col gap-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold">Identity Verification (KYC)</h2>
+                        <p class="text-xs text-slate-500">Complete KYC to unlock unlimited withdrawals on goduguworld.</p>
+                    </div>
+                    <span id="kyc-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                        UNVERIFIED
+                    </span>
+                </div>
+
+                <form onsubmit="submitKycRequest(event)" class="flex flex-col gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">Select Government ID Document</label>
+                        <select id="kyc-doc-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold">
+                            <option value="Aadhaar Card">Aadhaar Card (India)</option>
+                            <option value="PAN Card">PAN Card</option>
+                            <option value="Passport">International Passport</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">Full Legal Name (As printed on ID)</label>
+                        <input type="text" id="kyc-full-name" required placeholder="Enter full name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">Document Number</label>
+                        <input type="text" id="kyc-doc-number" required placeholder="e.g. 4821 9012 3344 or ABCDE1234F" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition">
+                        Submit KYC to Admin for Verification
+                    </button>
+                </form>
+
+                <div id="kyc-history-box" class="border-t border-slate-200 dark:border-slate-800 pt-4">
+                    <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Submitted KYC Records</h4>
+                    <div id="kyc-records-list" class="flex flex-col gap-2 text-xs"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 4: PROFILE & SECURITY                                     -->
+        <!-- ================================================================= -->
+        <main id="sec-profile" class="client-section hidden max-w-[800px] w-full mx-auto p-4 sm:p-6 flex flex-col gap-5">
+            <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col gap-5">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 font-extrabold text-lg flex items-center justify-center">
+                            <i data-lucide="user" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 id="prof-name" class="font-extrabold text-base sm:text-lg">Client Trader</h2>
+                            <p id="prof-email" class="text-xs text-slate-500 font-mono">client@goduguworld.com</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutClient()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800">
+                        <span class="text-slate-400 block">Registered Phone</span>
+                        <strong id="prof-phone" class="font-mono text-sm mt-1 block">+91 98480 00000</strong>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800">
+                        <span class="text-slate-400 block">Account Status</span>
+                        <strong id="prof-status" class="text-emerald-500 text-sm mt-1 block">ACTIVE</strong>
+                    </div>
+                </div>
+
+                <!-- Change Password Form -->
+                <form onsubmit="handleProfilePasswordChange(event)" class="border-t border-slate-200 dark:border-slate-800 pt-4 flex flex-col gap-3">
+                    <h3 class="font-bold text-sm">Change Account Password</h3>
+                    <input type="password" id="prof-new-password" required minlength="6" placeholder="Enter new password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 text-sm">
+                    <button type="submit" class="self-start px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold text-xs">
+                        Update Password
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-darkbg-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 py-2 px-1 text-[11px] font-semibold">
+            <button onclick="switchSection('trade')" id="mnav-trade" class="flex flex-col items-center gap-1 text-amber-500">
+                <i data-lucide="candlestick-chart" class="w-5 h-5"></i><span>Trade</span>
+            </button>
+            <button onclick="switchSection('wallet')" id="mnav-wallet" class="flex flex-col items-center gap-1 text-slate-500">
+                <i data-lucide="wallet" class="w-5 h-5"></i><span>Wallet</span>
+            </button>
+            <button onclick="switchSection('kyc')" id="mnav-kyc" class="flex flex-col items-center gap-1 text-slate-500">
+                <i data-lucide="badge-check" class="w-5 h-5"></i><span>KYC</span>
+            </button>
+            <button onclick="switchSection('profile')" id="mnav-profile" class="flex flex-col items-center gap-1 text-slate-500">
+                <i data-lucide="user-cog" class="w-5 h-5"></i><span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUPABASE CONNECTION MODAL (SHARED WITH ADMIN PANEL)                   -->
+    <!-- ===================================================================== -->
+    <div id="modal-supabase" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkbg-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4 text-emerald-500"></i> Connect goduguworld Supabase
+                </h3>
+                <button onclick="closeSupabaseModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+                Enter the exact same <strong>Supabase Project URL</strong> and <strong>Anon Key</strong> used in your Super Admin Panel so deposits, withdrawals, KYC, and balances sync across devices.
+            </p>
+            <form onsubmit="saveSupabaseConfig(event)" class="flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Supabase Project URL</label>
+                    <input type="url" id="sb-url-input" placeholder="https://your-project.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Supabase Anon Public Key</label>
+                    <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 font-mono text-xs">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                        Save & Sync Live
+                    </button>
+                    <button type="button" onclick="useDemoMode()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-darkbg-800 text-xs font-semibold">
+                        Demo Mode
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC: SUPABASE SYNC, TRADING ENGINE & WALLET              -->
+    <!-- ===================================================================== -->
+    <script>
+        const CLIENT_STORAGE_KEY = 'goduguworld_client_state_v1';
+        const SB_CONFIG_KEY = 'goduguworld_sb_config';
+
+        let supabaseClient = null;
+        let isLiveSupabase = false;
+        let currentUser = null;
+        let depositMethod = 'UPI';
+        let withdrawMethod = 'UPI';
+        let selectedPair = 'EUR/USD';
+        let chartType = 'candle';
+
+        const MARKETS = {
+            'EUR/USD': { name: 'Euro / US Dollar', price: 1.08420, spread: 1.5, pipSize: 0.0001, decimals: 5, history: [] },
+            'USD/INR': { name: 'US Dollar / Rupee', price: 84.125, spread: 2.0, pipSize: 0.01, decimals: 3, history: [] },
+            'GBP/USD': { name: 'British Pound / USD', price: 1.26850, spread: 1.8, pipSize: 0.0001, decimals: 5, history: [] },
+            'XAU/USD': { name: 'Gold Spot / USD', price: 2645.40, spread: 3.5, pipSize: 0.1, decimals: 2, history: [] },
+            'BTC/USDT': { name: 'Bitcoin / Tether', price: 96420.00, spread: 15.0, pipSize: 1.0, decimals: 2, history: [] }
+        };
+
+        const DEFAULT_LOCAL_DB = {
+            theme: 'dark',
+            loggedInEmail: null,
+            settings: {
+                maintenance_mode: false,
+                admin_upi_id: 'goduguworld@upi',
+                admin_bep20_address: '0x9A8B7C6D5E4F3A2B1C0D9E8F7A6B5C4D3E2F1A0B'
+            },
+            users: [
+                {
+                    id: 'u-demo-1',
+                    name: 'Arjun Kumar',
+                    email: 'client@goduguworld.com',
+                    phone: '+91 98480 00000',
+                    password: 'Client@123',
+                    balance_inr: 15000.00,
+                    balance_usdt: 250.00,
+                    kyc_status: 'Unverified',
+                    status: 'ACTIVE'
+                }
+            ],
+            deposits: [],
+            withdrawals: [],
+            kyc: [],
+            trades: []
+        };
+
+        let localDb = loadLocalDb();
+
+        function loadLocalDb() {
+            try {
+                const raw = localStorage.getItem(CLIENT_STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) { console.error(e); }
+            return JSON.parse(JSON.stringify(DEFAULT_LOCAL_DB));
+        }
+
+        function saveLocalDb() {
+            try {
+                localStorage.setItem(CLIENT_STORAGE_KEY, JSON.stringify(localDb));
+            } catch (e) { console.error(e); }
+        }
+
+        // Seed candle chart data
+        Object.keys(MARKETS).forEach(sym => {
+            const m = MARKETS[sym];
+            let p = m.price;
+            for (let i = 45; i >= 0; i--) {
+                const vol = m.pipSize * 7;
+                const open = p;
+                const close = Number((open + (Math.random() - 0.48) * vol).toFixed(m.decimals));
+                const high = Number((Math.max(open, close) + Math.random() * vol * 0.5).toFixed(m.decimals));
+                const low = Number((Math.min(open, close) - Math.random() * vol * 0.5).toFixed(m.decimals));
+                m.history.push({ open, high, low, close });
+                p = close;
+            }
+            m.price = m.history[m.history.length - 1].close;
+        });
+
+        // ---------------------------------------------------------------------
+        // 1. SUPABASE CONNECTION & REAL-TIME SYNC
+        // ---------------------------------------------------------------------
+        async function initSupabase() {
+            try {
+                const raw = localStorage.getItem(SB_CONFIG_KEY);
+                if (!raw) return setCloudBadge(false);
+                const { url, key } = JSON.parse(raw);
+                if (!url || !key) return setCloudBadge(false);
+
+                supabaseClient = window.supabase.createClient(url, key);
+                isLiveSupabase = true;
+                setCloudBadge(true);
+                await manualSyncAll(false);
+            } catch (e) {
+                isLiveSupabase = false;
+                setCloudBadge(false);
+            }
+        }
+
+        function setCloudBadge(live) {
+            const dots = [document.getElementById('auth-db-dot'), document.getElementById('hdr-db-dot')];
+            const labels = [document.getElementById('auth-db-label'), document.getElementById('hdr-db-label')];
+            dots.forEach(d => {
+                if (d) d.className = live ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-500';
+            });
+            labels.forEach(l => {
+                if (l) l.textContent = live ? 'Supabase Live Connected' : 'Demo Cloud Mode';
+            });
+        }
+
+        function openSupabaseModal() {
+            const raw = localStorage.getItem(SB_CONFIG_KEY);
+            if (raw) {
+                const { url, key } = JSON.parse(raw);
+                document.getElementById('sb-url-input').value = url || '';
+                document.getElementById('sb-key-input').value = key || '';
+            }
+            document.getElementById('modal-supabase').classList.remove('hidden');
+        }
+
+        function closeSupabaseModal() {
+            document.getElementById('modal-supabase').classList.add('hidden');
+        }
+
+        async function saveSupabaseConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('sb-url-input').value.trim();
+            const key = document.getElementById('sb-key-input').value.trim();
+            localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+            closeSupabaseModal();
+            await initSupabase();
+            showToast('Connected to Supabase Cloud!', 'success');
+        }
+
+        function useDemoMode() {
+            localStorage.removeItem(SB_CONFIG_KEY);
+            supabaseClient = null;
+            isLiveSupabase = false;
+            setCloudBadge(false);
+            closeSupabaseModal();
+            showToast('Switched to Demo Cloud Mode.', 'info');
+        }
+
+        async function manualSyncAll(notify = false) {
+            if (isLiveSupabase && supabaseClient) {
+                try {
+                    // 1. Check Maintenance Mode & Gateway Settings
+                    const { data: setRow } = await supabaseClient.from('gw_settings').select('*').limit(1).single();
+                    if (setRow) {
+                        localDb.settings = {
+                            maintenance_mode: !!setRow.maintenance_mode,
+                            admin_upi_id: setRow.admin_upi_id || 'goduguworld@upi',
+                            admin_bep20_address: setRow.admin_bep20_address || '0x9A8B7C6D5E4F3A2B1C0D9E8F7A6B5C4D3E2F1A0B'
+                        };
+                    }
+
+                    if (currentUser) {
+                        // 2. Refresh User Profile & Approved Balances
+                        const { data: uRow } = await supabaseClient.from('gw_users').select('*').eq('email', currentUser.email).single();
+                        if (uRow) {
+                            currentUser = uRow;
+                            const idx = localDb.users.findIndex(u => u.email === uRow.email);
+                            if (idx >= 0) localDb.users[idx] = uRow;
+                            else localDb.users.push(uRow);
+                        }
+
+                        // 3. Refresh Deposits, Withdrawals, KYC, Trades
+                        const [depRes, witRes, kycRes, trdRes] = await Promise.all([
+                            supabaseClient.from('gw_deposits').select('*').eq('user_email', currentUser.email).order('created_at', { ascending: false }),
+                            supabaseClient.from('gw_withdrawals').select('*').eq('user_email', currentUser.email).order('created_at', { ascending: false }),
+                            supabaseClient.from('gw_kyc').select('*').eq('user_email', currentUser.email).order('created_at', { ascending: false }),
+                            supabaseClient.from('gw_trades').select('*').eq('user_email', currentUser.email).order('created_at', { ascending: false })
+                        ]);
+
+                        if (depRes.data) localDb.deposits = depRes.data;
+                        if (witRes.data) localDb.withdrawals = witRes.data;
+                        if (kycRes.data) localDb.kyc = kycRes.data;
+                        if (trdRes.data) localDb.trades = trdRes.data;
+                    }
+                    saveLocalDb();
+                } catch (err) {
+                    console.warn('Supabase table sync note:', err.message);
+                }
+            }
+
+            checkMaintenanceOverlay();
+            if (currentUser) renderClientUI();
+            if (notify) showToast('Synced latest status with goduguworld server.', 'success');
+        }
+
+        function checkMaintenanceOverlay() {
+            const overlay = document.getElementById('maintenance-overlay');
+            if (localDb.settings.maintenance_mode) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. THEME & AUTHENTICATION (LOGIN / REGISTER / RESET PASSWORD)
+        // ---------------------------------------------------------------------
+        function applyTheme(theme) {
+            if (theme === 'dark') document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+            localDb.theme = theme;
+            saveLocalDb();
+        }
+
+        function toggleTheme() {
+            applyTheme(localDb.theme === 'dark' ? 'light' : 'dark');
+            drawChart();
+        }
+
+        function switchAuthTab(tab) {
+            ['login', 'register', 'reset'].forEach(t => {
+                const form = document.getElementById(`form-${t}`);
+                const btn = document.getElementById(`tab-auth-${t}`);
+                if (t === tab) {
+                    form.classList.remove('hidden');
+                    form.classList.add('flex');
+                    btn.className = 'py-2 rounded-lg bg-white dark:bg-darkbg-800 text-amber-600 dark:text-amber-400 shadow-xs transition';
+                } else {
+                    form.classList.add('hidden');
+                    form.classList.remove('flex');
+                    btn.className = 'py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+                }
+            });
+        }
+
+        async function handleClientLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if (isLiveSupabase && supabaseClient) {
+                const { data } = await supabaseClient.from('gw_users').select('*').eq('email', email).eq('password', password).single();
+                if (data) {
+                    completeLogin(data);
+                    return;
+                }
+            }
+
+            const localUser = localDb.users.find(u => u.email.toLowerCase() === email && u.password === password);
+            if (!localUser) {
+                showToast('Invalid email or password. Try Demo Login or Register.', 'error');
+                return;
+            }
+            completeLogin(localUser);
+        }
+
+        function demoClientLogin() {
+            completeLogin(localDb.users[0]);
+            showToast('Signed in with Demo Client Account!', 'success');
+        }
+
+        async function handleClientRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            const newUser = {
+                id: 'u-' + Date.now(),
+                name,
+                email,
+                phone,
+                password,
+                balance_inr: 0.00,
+                balance_usdt: 10.00, // Welcome bonus $10 USDT for micro-lot testing
+                kyc_status: 'Unverified',
+                status: 'ACTIVE',
+                created_at: new Date().toISOString()
+            };
+
+            if (isLiveSupabase && supabaseClient) {
+                const { data, error } = await supabaseClient.from('gw_users').insert([{
+                    name, email, phone, password, balance_inr: 0, balance_usdt: 10, kyc_status: 'Unverified', status: 'ACTIVE'
+                }]).select().single();
+                if (error) {
+                    showToast(error.message, 'error');
+                    return;
+                }
+                if (data) Object.assign(newUser, data);
+            }
+
+            localDb.users.push(newUser);
+            completeLogin(newUser);
+            showToast('Account registered & synced with goduguworld!', 'success');
+        }
+
+        async function handleClientPasswordReset(e) {
+            e.preventDefault();
+            const email = document.getElementById('reset-email').value.trim().toLowerCase();
+            const phone = document.getElementById('reset-phone').value.trim();
+            const newPassword = document.getElementById('reset-new-pwd').value;
+
+            if (isLiveSupabase && supabaseClient) {
+                const { data } = await supabaseClient.from('gw_users').select('*').eq('email', email).eq('phone', phone).single();
+                if (data) {
+                    await supabaseClient.from('gw_users').update({ password: newPassword }).eq('email', email);
+                    showToast('Password updated in Supabase! Please login.', 'success');
+                    switchAuthTab('login');
+                    return;
+                }
+            }
+
+            const u = localDb.users.find(x => x.email.toLowerCase() === email && x.phone === phone);
+            if (!u) {
+                showToast('Email & Phone did not match any account.', 'error');
+                return;
+            }
+            u.password = newPassword;
+            saveLocalDb();
+            showToast('Password reset successful! You can now sign in.', 'success');
+            switchAuthTab('login');
+        }
+
+        function completeLogin(userObj) {
+            currentUser = userObj;
+            localDb.loggedInEmail = userObj.email;
+            saveLocalDb();
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('client-app').classList.remove('hidden');
+            manualSyncAll(false);
+            resizeCanvas();
+        }
+
+        function logoutClient() {
+            currentUser = null;
+            localDb.loggedInEmail = null;
+            saveLocalDb();
+            document.getElementById('client-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast('Logged out safely.', 'info');
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. SECTION NAVIGATION
+        // ---------------------------------------------------------------------
+        function switchSection(sec) {
+            ['trade', 'wallet', 'kyc', 'profile'].forEach(s => {
+                const el = document.getElementById(`sec-${s}`);
+                const dBtn = document.getElementById(`dnav-${s}`);
+                const mBtn = document.getElementById(`mnav-${s}`);
+                if (s === sec) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                    if (dBtn) dBtn.className = 'px-3.5 py-2 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs flex items-center gap-2';
+                    if (mBtn) mBtn.className = 'flex flex-col items-center gap-1 text-amber-500';
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                    if (dBtn) dBtn.className = 'px-3.5 py-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-2';
+                    if (mBtn) mBtn.className = 'flex flex-col items-center gap-1 text-slate-500';
+                }
+            });
+            if (sec === 'trade') resizeCanvas();
+            renderClientUI();
+        }
+
+        function switchTradeListTab(tab) {
+            const openBtn = document.getElementById('tab-trades-open');
+            const closedBtn = document.getElementById('tab-trades-closed');
+            const openPanel = document.getElementById('panel-trades-open');
+            const closedPanel = document.getElementById('panel-trades-closed');
+
+            if (tab === 'open') {
+                openBtn.className = 'pb-3 text-xs sm:text-sm font-bold border-b-2 border-amber-500 text-amber-500';
+                closedBtn.className = 'pb-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500';
+                openPanel.classList.remove('hidden');
+                closedPanel.classList.add('hidden');
+            } else {
+                closedBtn.className = 'pb-3 text-xs sm:text-sm font-bold border-b-2 border-amber-500 text-amber-500';
+                openBtn.className = 'pb-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500';
+                closedPanel.classList.remove('hidden');
+                openPanel.classList.add('hidden');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. FOREX & CRYPTO LIVE TRADING ENGINE
+        // ---------------------------------------------------------------------
+        function getPairQuotes(sym) {
+            const m = MARKETS[sym];
+            const sp = m.spread * m.pipSize;
+            const bid = Number((m.price - sp / 2).toFixed(m.decimals));
+            const ask = Number((m.price + sp / 2).toFixed(m.decimals));
+            return { bid, ask, mid: m.price };
+        }
+
+        function calcTradePnL(trade) {
+            const m = MARKETS[trade.pair] || MARKETS['EUR/USD'];
+            const q = getPairQuotes(trade.pair);
+            const livePrice = trade.type === 'BUY' ? q.bid : q.ask;
+            const diff = trade.type === 'BUY' ? (livePrice - trade.entry_price) : (trade.entry_price - livePrice);
+            const pips = diff / m.pipSize;
+            const usdPerPip = Number(trade.lot_size) * 10;
+            return Number((pips * usdPerPip).toFixed(2));
+        }
+
+        function selectPair(sym) {
+            selectedPair = sym;
+            document.getElementById('order-pair-select').value = sym;
+            renderTickers();
+            updateOrderSummary();
+            drawChart();
+        }
+
+        function setLotValue(v) {
+            document.getElementById('order-lot-input').value = v.toFixed(2);
+            updateOrderSummary();
+        }
+
+        function stepLot(delta) {
+            const inp = document.getElementById('order-lot-input');
+            const val = Math.max(0.01, Number(((parseFloat(inp.value) || 0.01) + delta).toFixed(2)));
+            inp.value = val.toFixed(2);
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            const lot = Math.max(0.01, parseFloat(document.getElementById('order-lot-input').value) || 0.01);
+            const margin = Number((lot * 10).toFixed(2));
+            document.getElementById('order-margin-display').textContent = `Margin: $${margin.toFixed(2)}`;
+
+            const m = MARKETS[selectedPair];
+            const q = getPairQuotes(selectedPair);
+            document.getElementById('chart-pair-title').textContent = selectedPair;
+            document.getElementById('chart-pair-name').textContent = m.name;
+            document.getElementById('chart-bid').textContent = q.bid.toFixed(m.decimals);
+            document.getElementById('chart-ask').textContent = q.ask.toFixed(m.decimals);
+            document.getElementById('btn-sell-quote').textContent = q.bid.toFixed(m.decimals);
+            document.getElementById('btn-buy-quote').textContent = q.ask.toFixed(m.decimals);
+        }
+
+        async function placeMarketOrder(side) {
+            if (!currentUser) return;
+            if (currentUser.status === 'SUSPENDED') {
+                showToast('Your account is suspended by Admin.', 'error');
+                return;
+            }
+
+            const lot = parseFloat(document.getElementById('order-lot-input').value);
+            if (isNaN(lot) || lot < 0.01) {
+                showToast('Minimum lot size is 0.01 ($0.10 margin).', 'error');
+                return;
+            }
+
+            const marginRequired = Number((lot * 10).toFixed(2));
+            const openTrades = localDb.trades.filter(t => t.user_email === currentUser.email && t.status === 'OPEN');
+            const usedMargin = openTrades.reduce((s, t) => s + Number(t.lot_size) * 10, 0);
+            const freeMargin = Number(currentUser.balance_usdt) - usedMargin;
+
+            if (marginRequired > freeMargin) {
+                showToast(`Insufficient USDT margin ($${freeMargin.toFixed(2)} free). Deposit via BEP-20 or UPI.`, 'error');
+                return;
+            }
+
+            const q = getPairQuotes(selectedPair);
+            const entryPrice = side === 'BUY' ? q.ask : q.bid;
+            const sl = parseFloat(document.getElementById('order-sl-input').value) || null;
+            const tp = parseFloat(document.getElementById('order-tp-input').value) || null;
+
+            const newTrade = {
+                id: 'trd-' + Date.now(),
+                user_email: currentUser.email,
+                pair: selectedPair,
+                type: side,
+                lot_size: lot,
+                entry_price: entryPrice,
+                current_price: entryPrice,
+                sl,
+                tp,
+                pnl: 0.00,
+                status: 'OPEN',
+                created_at: new Date().toISOString()
+            };
+
+            if (isLiveSupabase && supabaseClient) {
+                const { data } = await supabaseClient.from('gw_trades').insert([{
+                    user_email: currentUser.email,
+                    pair: selectedPair,
+                    type: side,
+                    lot_size: lot,
+                    entry_price: entryPrice,
+                    current_price: entryPrice,
+                    pnl: 0,
+                    status: 'OPEN'
+                }]).select().single();
+                if (data) Object.assign(newTrade, data);
+            }
+
+            localDb.trades.unshift(newTrade);
+            saveLocalDb();
+            renderClientUI();
+            showToast(`${side} ${lot.toFixed(2)} ${selectedPair} @ ${entryPrice}`, 'success');
+        }
+
+        async function closeMarketOrder(tradeId) {
+            const idx = localDb.trades.findIndex(t => t.id === tradeId);
+            if (idx === -1) return;
+            const trade = localDb.trades[idx];
+            const pnl = calcTradePnL(trade);
+            const q = getPairQuotes(trade.pair);
+            const exitPrice = trade.type === 'BUY' ? q.bid : q.ask;
+
+            trade.status = 'CLOSED';
+            trade.current_price = exitPrice;
+            trade.pnl = pnl;
+
+            currentUser.balance_usdt = Number(Math.max(0, Number(currentUser.balance_usdt) + pnl).toFixed(2));
+            const uIdx = localDb.users.findIndex(u => u.email === currentUser.email);
+            if (uIdx >= 0) localDb.users[uIdx].balance_usdt = currentUser.balance_usdt;
+
+            if (isLiveSupabase && supabaseClient) {
+                await Promise.all([
+                    supabaseClient.from('gw_trades').update({ status: 'CLOSED', current_price: exitPrice, pnl }).eq('id', trade.id),
+                    supabaseClient.from('gw_users').update({ balance_usdt: currentUser.balance_usdt }).eq('email', currentUser.email)
+                ]);
+            }
+
+            saveLocalDb();
+            renderClientUI();
+            showToast(`Trade Closed! Settled P&L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`, pnl >= 0 ? 'success' : 'info');
+        }
+
+        // Live Tick Generator
+        setInterval(() => {
+            const syms = Object.keys(MARKETS);
+            const sym = syms[Math.floor(Math.random() * syms.length)];
+            const m = MARKETS[sym];
+            const prev = m.price;
+            const next = Number((prev + (Math.random() - 0.495) * m.pipSize * 3.5).toFixed(m.decimals));
+            m.price = next;
+
+            const last = m.history[m.history.length - 1];
+            last.close = next;
+            if (next > last.high) last.high = next;
+            if (next < last.low) last.low = next;
+
+            if (Math.random() < 0.2) {
+                m.history.push({ open: next, high: next, low: next, close: next });
+                if (m.history.length > 50) m.history.shift();
+            }
+
+            // Check SL/TP auto-close for open trades
+            if (currentUser) {
+                localDb.trades.filter(t => t.user_email === currentUser.email && t.status === 'OPEN' && t.pair === sym).forEach(t => {
+                    if (t.sl && ((t.type === 'BUY' && next <= t.sl) || (t.type === 'SELL' && next >= t.sl))) {
+                        closeMarketOrder(t.id);
+                    } else if (t.tp && ((t.type === 'BUY' && next >= t.tp) || (t.type === 'SELL' && next <= t.tp))) {
+                        closeMarketOrder(t.id);
+                    }
+                });
+            }
+
+            updateLivePrices(sym, prev);
+        }, 1200);
+
+        // ---------------------------------------------------------------------
+        // 5. WALLET: UPI & USDT (BEP-20) DEPOSITS & WITHDRAWALS
+        // ---------------------------------------------------------------------
+        function setDepositMethod(method) {
+            depositMethod = method;
+            const upiBtn = document.getElementById('dep-tab-upi');
+            const bepBtn = document.getElementById('dep-tab-bep20');
+            const upiBox = document.getElementById('dep-upi-box');
+            const bepBox = document.getElementById('dep-bep20-box');
+
+            if (method === 'UPI') {
+                upiBtn.className = 'px-3 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs';
+                bepBtn.className = 'px-3 py-1 rounded-lg text-slate-500';
+                upiBox.classList.remove('hidden');
+                bepBox.classList.add('hidden');
+                document.getElementById('dep-amount-label').textContent = 'Deposit Amount (INR ₹)';
+                document.getElementById('dep-ref-label').textContent = '12-Digit UPI UTR Reference Number';
+                document.getElementById('dep-ref-input').placeholder = 'e.g. 432198765432';
+            } else {
+                bepBtn.className = 'px-3 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-emerald-500 shadow-xs';
+                upiBtn.className = 'px-3 py-1 rounded-lg text-slate-500';
+                bepBox.classList.remove('hidden');
+                upiBox.classList.add('hidden');
+                document.getElementById('dep-amount-label').textContent = 'Deposit Amount (USDT BEP-20)';
+                document.getElementById('dep-ref-label').textContent = 'BEP-20 Transaction Hash (TxID)';
+                document.getElementById('dep-ref-input').placeholder = '0x...';
+            }
+        }
+
+        function setWithdrawMethod(method) {
+            withdrawMethod = method;
+            const upiBtn = document.getElementById('wit-tab-upi');
+            const bepBtn = document.getElementById('wit-tab-bep20');
+
+            if (method === 'UPI') {
+                upiBtn.className = 'px-3 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs';
+                bepBtn.className = 'px-3 py-1 rounded-lg text-slate-500';
+                document.getElementById('wit-amount-label').textContent = 'Withdrawal Amount (INR ₹)';
+                document.getElementById('wit-dest-label').textContent = 'Your Receiving UPI ID';
+                document.getElementById('wit-dest-input').placeholder = 'e.g. yourname@ybl';
+                document.getElementById('wit-avail-balance').textContent = `₹${Number(currentUser?.balance_inr || 0).toFixed(2)}`;
+            } else {
+                bepBtn.className = 'px-3 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-emerald-500 shadow-xs';
+                upiBtn.className = 'px-3 py-1 rounded-lg text-slate-500';
+                document.getElementById('wit-amount-label').textContent = 'Withdrawal Amount (USDT BEP-20)';
+                document.getElementById('wit-dest-label').textContent = 'Your USDT (BEP-20 / BSC) Wallet Address';
+                document.getElementById('wit-dest-input').placeholder = '0x...';
+                document.getElementById('wit-avail-balance').textContent = `$${Number(currentUser?.balance_usdt || 0).toFixed(2)} USDT`;
+            }
+        }
+
+        async function submitDepositRequest(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const amount = parseFloat(document.getElementById('dep-amount-input').value);
+            const txRef = document.getElementById('dep-ref-input').value.trim();
+
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Enter a valid deposit amount.', 'error');
+                return;
+            }
+
+            const depRecord = {
+                id: 'dep-' + Date.now(),
+                user_email: currentUser.email,
+                user_name: currentUser.name,
+                method: depositMethod,
+                amount,
+                tx_ref: txRef,
+                status: 'Pending',
+                created_at: new Date().toISOString()
+            };
+
+            if (isLiveSupabase && supabaseClient) {
+                const { data, error } = await supabaseClient.from('gw_deposits').insert([{
+                    user_email: currentUser.email,
+                    user_name: currentUser.name,
+                    method: depositMethod,
+                    amount,
+                    tx_ref: txRef,
+                    status: 'Pending'
+                }]).select().single();
+                if (error) {
+                    showToast(error.message, 'error');
+                    return;
+                }
+                if (data) Object.assign(depRecord, data);
+            }
+
+            localDb.deposits.unshift(depRecord);
+            saveLocalDb();
+            e.target.reset();
+            renderClientUI();
+            showToast('Deposit request sent! Waiting for Admin approval.', 'success');
+        }
+
+        async function submitWithdrawRequest(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            if (currentUser.status === 'SUSPENDED') {
+                showToast('Account suspended. Contact support.', 'error');
+                return;
+            }
+
+            const amount = parseFloat(document.getElementById('wit-amount-input').value);
+            const destination = document.getElementById('wit-dest-input').value.trim();
+            const avail = withdrawMethod === 'UPI' ? Number(currentUser.balance_inr) : Number(currentUser.balance_usdt);
+
+            if (isNaN(amount) || amount <= 0 || amount > avail) {
+                showToast(`Insufficient ${withdrawMethod === 'UPI' ? 'INR' : 'USDT'} balance.`, 'error');
+                return;
+            }
+
+            const witRecord = {
+                id: 'wit-' + Date.now(),
+                user_email: currentUser.email,
+                user_name: currentUser.name,
+                method: withdrawMethod,
+                amount,
+                destination,
+                status: 'Pending',
+                created_at: new Date().toISOString()
+            };
+
+            if (isLiveSupabase && supabaseClient) {
+                const { data, error } = await supabaseClient.from('gw_withdrawals').insert([{
+                    user_email: currentUser.email,
+                    user_name: currentUser.name,
+                    method: withdrawMethod,
+                    amount,
+                    destination,
+                    status: 'Pending'
+                }]).select().single();
+                if (error) {
+                    showToast(error.message, 'error');
+                    return;
+                }
+                if (data) Object.assign(witRecord, data);
+            }
+
+            localDb.withdrawals.unshift(witRecord);
+            saveLocalDb();
+            e.target.reset();
+            renderClientUI();
+            showToast('Withdrawal request submitted to Super Admin!', 'success');
+        }
+
+        function copyText(elId) {
+            const text = document.getElementById(elId).innerText;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Copied to clipboard: ' + text, 'success');
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. KYC & PROFILE PASSWORD UPDATE
+        // ---------------------------------------------------------------------
+        async function submitKycRequest(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const docType = document.getElementById('kyc-doc-type').value;
+            const fullName = document.getElementById('kyc-full-name').value.trim();
+            const docNumber = document.getElementById('kyc-doc-number').value.trim();
+
+            const kycRecord = {
+                id: 'kyc-' + Date.now(),
+                user_email: currentUser.email,
+                user_name: currentUser.name,
+                doc_type: docType,
+                doc_number: docNumber,
+                full_name: fullName,
+                status: 'Pending',
+                created_at: new Date().toISOString()
+            };
+
+            currentUser.kyc_status = 'Pending';
+
+            if (isLiveSupabase && supabaseClient) {
+                await Promise.all([
+                    supabaseClient.from('gw_kyc').insert([{
+                        user_email: currentUser.email,
+                        user_name: currentUser.name,
+                        doc_type: docType,
+                        doc_number: docNumber,
+                        full_name: fullName,
+                        status: 'Pending'
+                    }]),
+                    supabaseClient.from('gw_users').update({ kyc_status: 'Pending' }).eq('email', currentUser.email)
+                ]);
+            }
+
+            localDb.kyc.unshift(kycRecord);
+            saveLocalDb();
+            e.target.reset();
+            renderClientUI();
+            showToast('KYC submitted! Admin will review shortly.', 'success');
+        }
+
+        async function handleProfilePasswordChange(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const newPwd = document.getElementById('prof-new-password').value;
+            currentUser.password = newPwd;
+            const idx = localDb.users.findIndex(u => u.email === currentUser.email);
+            if (idx >= 0) localDb.users[idx].password = newPwd;
+
+            if (isLiveSupabase && supabaseClient) {
+                await supabaseClient.from('gw_users').update({ password: newPwd }).eq('email', currentUser.email);
+            }
+
+            saveLocalDb();
+            e.target.reset();
+            showToast('Password updated successfully!', 'success');
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. CANVAS CHART RENDERER
+        // ---------------------------------------------------------------------
+        function setChartType(t) {
+            chartType = t;
+            document.getElementById('btn-type-candle').className = t === 'candle'
+                ? 'px-2.5 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs'
+                : 'px-2.5 py-1 rounded-lg text-slate-500';
+            document.getElementById('btn-type-line').className = t === 'line'
+                ? 'px-2.5 py-1 rounded-lg bg-white dark:bg-darkbg-800 text-amber-500 shadow-xs'
+                : 'px-2.5 py-1 rounded-lg text-slate-500';
+            drawChart();
+        }
+
+        function resizeCanvas() {
+            const c = document.getElementById('priceCanvas');
+            if (!c || !c.parentElement) return;
+            const rect = c.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            c.width = rect.width * dpr;
+            c.height = rect.height * dpr;
+            drawChart();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawChart() {
+            const c = document.getElementById('priceCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = c.width / dpr;
+            const h = c.height / dpr;
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const m = MARKETS[selectedPair];
+            const candles = m.history;
+            if (!candles.length) { ctx.restore(); return; }
+
+            const padT = 20, padB = 20, padL = 12, padR = 66;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            let minP = Infinity, maxP = -Infinity;
+            candles.forEach(x => { if (x.low < minP) minP = x.low; if (x.high > maxP) maxP = x.high; });
+            const rng = (maxP - minP) || m.pipSize * 10;
+            minP -= rng * 0.08;
+            maxP += rng * 0.08;
+            const toY = p => padT + plotH - ((p - minP) / (maxP - minP)) * plotH;
+
+            // Grid
+            ctx.strokeStyle = localDb.theme === 'dark' ? 'rgba(30,41,59,0.7)' : 'rgba(226,232,240,0.9)';
+            ctx.lineWidth = 1;
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#64748b';
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (plotH / 4) * i;
+                const val = maxP - ((maxP - minP) / 4) * i;
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+                ctx.fillText(val.toFixed(m.decimals), w - padR + 6, y + 3);
+            }
+
+            const stepX = plotW / candles.length;
+            if (chartType === 'candle') {
+                const cw = Math.max(3, stepX * 0.6);
+                candles.forEach((cd, i) => {
+                    const xc = padL + i * stepX + stepX / 2;
+                    const bull = cd.close >= cd.open;
+                    const col = bull ? '#10b981' : '#f43f5e';
+                    ctx.strokeStyle = col;
+                    ctx.beginPath(); ctx.moveTo(xc, toY(cd.high)); ctx.lineTo(xc, toY(cd.low)); ctx.stroke();
+                    const yo = toY(cd.open), yc = toY(cd.close);
+                    ctx.fillStyle = col;
+                    ctx.fillRect(xc - cw / 2, Math.min(yo, yc), cw, Math.max(2, Math.abs(yc - yo)));
+                });
+            } else {
+                ctx.beginPath();
+                candles.forEach((cd, i) => {
+                    const x = padL + i * stepX + stepX / 2;
+                    const y = toY(cd.close);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // Live Price Tag
+            const cy = toY(m.price);
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(w - padR + 2, cy - 9, padR - 4, 18);
+            ctx.fillStyle = '#060a12';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillText(m.price.toFixed(m.decimals), w - padR + 5, cy + 3);
+
+            ctx.restore();
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. UI RENDERING
+        // ---------------------------------------------------------------------
+        function updateLivePrices(changedSym, prevPrice) {
+            Object.keys(MARKETS).forEach(sym => {
+                const q = getPairQuotes(sym);
+                const m = MARKETS[sym];
+                const bEl = document.getElementById(`t-bid-${sym}`);
+                const aEl = document.getElementById(`t-ask-${sym}`);
+                const cEl = document.getElementById(`t-card-${sym}`);
+                if (bEl && aEl) {
+                    bEl.textContent = q.bid.toFixed(m.decimals);
+                    aEl.textContent = q.ask.toFixed(m.decimals);
+                    if (sym === changedSym && cEl) {
+                        const cls = m.price >= prevPrice ? 'flash-up' : 'flash-down';
+                        cEl.classList.remove('flash-up', 'flash-down');
+                        void cEl.offsetWidth;
+                        cEl.classList.add(cls);
+                    }
+                }
+            });
+            updateOrderSummary();
+            if (currentUser) renderTradesAndBalances();
+            if (changedSym === selectedPair) drawChart();
+        }
+
+        function renderTickers() {
+            const strip = document.getElementById('market-ticker-strip');
+            strip.innerHTML = Object.keys(MARKETS).map(sym => {
+                const m = MARKETS[sym];
+                const q = getPairQuotes(sym);
+                const active = sym === selectedPair;
+                return `
+                    <div id="t-card-${sym}" onclick="selectPair('${sym}')" class="cursor-pointer rounded-2xl p-3 border transition ${active ? 'bg-amber-500/10 border-amber-500' : 'bg-white dark:bg-darkbg-900 border-slate-200 dark:border-slate-800 hover:border-amber-500/50'}">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-extrabold text-xs sm:text-sm">${sym}</span>
+                            <span class="text-[10px] font-mono text-slate-400">${m.spread}p</span>
+                        </div>
+                        <div class="flex justify-between font-mono text-xs">
+                            <span id="t-bid-${sym}" class="font-bold text-rose-500 tabular-nums">${q.bid.toFixed(m.decimals)}</span>
+                            <span id="t-ask-${sym}" class="font-bold text-emerald-500 tabular-nums">${q.ask.toFixed(m.decimals)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTradesAndBalances() {
+            if (!currentUser) return;
+            const userTrades = localDb.trades.filter(t => t.user_email === currentUser.email);
+            const openTrades = userTrades.filter(t => t.status === 'OPEN');
+            const closedTrades = userTrades.filter(t => t.status === 'CLOSED');
+
+            let floatingPnL = 0;
+            openTrades.forEach(t => { floatingPnL += calcTradePnL(t); });
+
+            const usdtBal = Number(currentUser.balance_usdt || 0);
+            const inrBal = Number(currentUser.balance_inr || 0);
+            const liveEquity = Number((usdtBal + floatingPnL).toFixed(2));
+
+            document.getElementById('hdr-usdt-bal').textContent = `$${usdtBal.toFixed(2)}`;
+            document.getElementById('hdr-inr-bal').textContent = `₹${inrBal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            document.getElementById('chart-equity').textContent = `$${liveEquity.toFixed(2)}`;
+            document.getElementById('order-avail-usdt').textContent = `$${usdtBal.toFixed(2)}`;
+            document.getElementById('wallet-usdt-balance').textContent = `$${usdtBal.toFixed(2)}`;
+            document.getElementById('wallet-inr-balance').textContent = `₹${inrBal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
+            const fEl = document.getElementById('floating-pnl-total');
+            fEl.textContent = `${floatingPnL >= 0 ? '+' : ''}$${floatingPnL.toFixed(2)}`;
+            fEl.className = floatingPnL >= 0 ? 'text-emerald-500 font-bold' : 'text-rose-500 font-bold';
+
+            document.getElementById('count-open-trades').textContent = openTrades.length;
+            document.getElementById('count-closed-trades').textContent = closedTrades.length;
+
+            const oBody = document.getElementById('tbody-open-trades');
+            const oEmpty = document.getElementById('empty-open-trades');
+            if (!openTrades.length) {
+                oBody.innerHTML = '';
+                oEmpty.classList.remove('hidden');
+            } else {
+                oEmpty.classList.add('hidden');
+                oBody.innerHTML = openTrades.map(t => {
+                    const m = MARKETS[t.pair] || MARKETS['EUR/USD'];
+                    const q = getPairQuotes(t.pair);
+                    const live = t.type === 'BUY' ? q.bid : q.ask;
+                    const pnl = calcTradePnL(t);
+                    return `
+                        <tr>
+                            <td class="py-2.5 px-4 font-bold">${t.pair}</td>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.type === 'BUY' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${t.type}</span></td>
+                            <td class="py-2.5 px-3">${Number(t.lot_size).toFixed(2)}</td>
+                            <td class="py-2.5 px-3 text-slate-400">${Number(t.entry_price).toFixed(m.decimals)} → <span class="text-slate-900 dark:text-white">${live.toFixed(m.decimals)}</span></td>
+                            <td class="py-2.5 px-3 text-[11px] text-slate-400">${t.sl || '-'} / ${t.tp || '-'}</td>
+                            <td class="py-2.5 px-3 font-bold ${pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+                            <td class="py-2.5 px-4 text-right">
+                                <button onclick="closeMarketOrder('${t.id}')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-darkbg-800 hover:bg-rose-600 hover:text-white font-sans font-bold text-xs transition">Close</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const cBody = document.getElementById('tbody-closed-trades');
+            const cEmpty = document.getElementById('empty-closed-trades');
+            if (!closedTrades.length) {
+                cBody.innerHTML = '';
+                cEmpty.classList.remove('hidden');
+            } else {
+                cEmpty.classList.add('hidden');
+                cBody.innerHTML = closedTrades.map(t => `
+                    <tr>
+                        <td class="py-2.5 px-4 font-bold">${t.pair}</td>
+                        <td class="py-2.5 px-3 font-bold ${t.type === 'BUY' ? 'text-emerald-500' : 'text-rose-500'}">${t.type}</td>
+                        <td class="py-2.5 px-3">${Number(t.lot_size).toFixed(2)}</td>
+                        <td class="py-2.5 px-3 text-slate-400">${t.entry_price} → ${t.current_price}</td>
+                        <td class="py-2.5 px-4 text-right font-bold ${Number(t.pnl) >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${Number(t.pnl) >= 0 ? '+' : ''}$${Number(t.pnl).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function renderClientUI() {
+            if (!currentUser) return;
+            renderTickers();
+            updateOrderSummary();
+            renderTradesAndBalances();
+
+            // Admin Gateways Display
+            document.getElementById('display-admin-upi').textContent = localDb.settings.admin_upi_id;
+            document.getElementById('display-admin-bep20').textContent = localDb.settings.admin_bep20_address;
+            setWithdrawMethod(withdrawMethod);
+
+            // Suspended Banner
+            const susBanner = document.getElementById('user-suspended-banner');
+            if (currentUser.status === 'SUSPENDED') susBanner.classList.remove('hidden');
+            else susBanner.classList.add('hidden');
+
+            // Wallet History (Deposits + Withdrawals)
+            const myDeps = localDb.deposits.filter(d => d.user_email === currentUser.email).map(d => ({
+                kind: 'DEPOSIT', method: d.method, amount: d.amount, ref: d.tx_ref, status: d.status, time: d.created_at
+            }));
+            const myWits = localDb.withdrawals.filter(w => w.user_email === currentUser.email).map(w => ({
+                kind: 'WITHDRAW', method: w.method, amount: w.amount, ref: w.destination, status: w.status, time: w.created_at
+            }));
+            const combined = [...myDeps, ...myWits].sort((a, b) => new Date(b.time) - new Date(a.time));
+
+            const wBody = document.getElementById('tbody-wallet-history');
+            wBody.innerHTML = combined.length ? combined.map(item => `
+                <tr>
+                    <td class="py-3 px-3 font-bold ${item.kind === 'DEPOSIT' ? 'text-emerald-500' : 'text-amber-500'}">${item.kind}</td>
+                    <td class="py-3 px-3 font-mono text-xs">${item.method}</td>
+                    <td class="py-3 px-3 font-mono font-bold">${item.method === 'UPI' ? '₹' + item.amount : '$' + item.amount + ' USDT'}</td>
+                    <td class="py-3 px-3 font-mono text-xs text-slate-400 truncate max-w-[160px]">${item.ref}</td>
+                    <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${item.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-500' : item.status === 'Rejected' ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500'}">${item.status}</span>
+                    </td>
+                    <td class="py-3 px-3 text-right text-xs text-slate-400">${new Date(item.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-500">No deposits or withdrawals yet.</td></tr>`;
+
+            // KYC Status & Records
+            const kStatus = currentUser.kyc_status || 'Unverified';
+            const kPill = document.getElementById('kyc-status-pill');
+            kPill.textContent = kStatus.toUpperCase();
+            kPill.className = kStatus === 'Approved' || kStatus === 'Verified'
+                ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                : kStatus === 'Pending'
+                ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30'
+                : 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30';
+
+            const myKyc = localDb.kyc.filter(k => k.user_email === currentUser.email);
+            document.getElementById('kyc-records-list').innerHTML = myKyc.length ? myKyc.map(k => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg-950 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                    <div>
+                        <strong>${k.doc_type}</strong> — <span class="font-mono text-amber-500">${k.doc_number}</span>
+                        <div class="text-slate-400">${k.full_name}</div>
+                    </div>
+                    <span class="font-bold ${k.status === 'Approved' ? 'text-emerald-500' : 'text-amber-500'}">${k.status}</span>
+                </div>
+            `).join('') : `<div class="text-slate-500">No KYC documents submitted yet.</div>`;
+
+            // Profile Tab
+            document.getElementById('prof-name').textContent = currentUser.name;
+            document.getElementById('prof-email').textContent = currentUser.email;
+            document.getElementById('prof-phone').textContent = currentUser.phone || 'Not provided';
+            document.getElementById('prof-status').textContent = currentUser.status || 'ACTIVE';
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-slate-900 border-emerald-500/50 text-emerald-300',
+                error: 'bg-slate-900 border-rose-500/50 text-rose-300',
+                info: 'bg-slate-900 border-amber-500/50 text-amber-300'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3200);
+        }
+
+        // Auto-poll Supabase every 12 seconds so Admin approvals reflect automatically
+        setInterval(() => {
+            if (isLiveSupabase && currentUser) manualSyncAll(false);
+        }, 12000);
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            applyTheme(localDb.theme || 'dark');
+            lucide.createIcons();
+            await initSupabase();
+
+            if (localDb.loggedInEmail) {
+                const found = localDb.users.find(u => u.email === localDb.loggedInEmail);
+                if (found) completeLogin(found);
+            }
+        });
+    </script>
+</body>
+</html>
