@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRADE WORLD ADMIN PANEL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cardBg: '#111827',
+                        elevatedBg: '#0b0f19',
+                        lineBorder: '#1f2937',
+                        textMain: '#f3f4f6',
+                        textMuted: '#9ca3af',
+                        brand: {
+                            gold: '#f59e0b',
+                            goldLight: '#fbbf24',
+                            dark: '#0b0f19',
+                            card: '#111827',
+                            border: '#1f2937'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .brand-gradient-text {
+            background: linear-gradient(90deg, #fbbf24 0%, #34d399 45%, #38bdf8 80%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-glow {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.35), 0 0 45px rgba(56, 189, 248, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500 selection:text-black">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ==================== 1. ADMIN LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/30 relative overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md glass-panel rounded-3xl p-8 shadow-2xl border border-slate-800/90 relative z-10">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-950 border border-slate-700/80 flex items-center justify-center logo-glow mb-4 relative">
+                    <svg class="w-14 h-14" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="twGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#F59E0B"/>
+                                <stop offset="50%" stop-color="#10B981"/>
+                                <stop offset="100%" stop-color="#06B6D4"/>
+                            </linearGradient>
+                            <linearGradient id="twGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#EC4899"/>
+                                <stop offset="50%" stop-color="#8B5CF6"/>
+                                <stop offset="100%" stop-color="#FBBF24"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="42" stroke="url(#twGrad1)" stroke-width="5" stroke-dasharray="190 35" stroke-linecap="round"/>
+                        <ellipse cx="50" cy="50" rx="34" ry="16" transform="rotate(-28 50 50)" stroke="url(#twGrad2)" stroke-width="3.5"/>
+                        <path d="M30 62L42 48L52 55L70 34" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M60 34H70V44" stroke="#34D399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="50" cy="50" r="5" fill="#38BDF8"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight brand-gradient-text">TRADE WORLD</h1>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 mt-2">
+                    <span id="login-sb-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <p id="login-sb-status" class="text-[11px] font-bold tracking-widest text-amber-300 uppercase">TRADE WORLD ADMIN PORTAL</p>
+                </div>
+                <p class="text-slate-400 text-xs mt-2.5">Trade World Sub-Panel & Cloud Control Center</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4" autocomplete="off">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Admin Email Address</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="email" id="login-email" placeholder="Enter your admin email" required
+                            class="w-full pl-10 pr-4 py-3 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Security Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="login-password" placeholder="Enter your password" required
+                            class="w-full pl-10 pr-10 py-3 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 transition">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
+                            <i id="login-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit"
+                    class="w-full py-3.5 mt-2 bg-gradient-to-r from-amber-500 via-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-extrabold rounded-xl shadow-lg shadow-amber-500/20 transition transform active:scale-[0.99] cursor-pointer">
+                    <i class="fa-solid fa-shield-halved mr-2"></i> Sign In to Trade World
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <button type="button" onclick="openSupabaseModal()" class="text-xs text-cyan-400 hover:underline cursor-pointer">
+                    <i class="fa-solid fa-database mr-1"></i> Configure Supabase Connection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN ADMIN DASHBOARD APP ==================== -->
+    <div id="admin-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Mobile Header -->
+        <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="42" stroke="#F59E0B" stroke-width="6"/>
+                        <path d="M30 62L42 48L52 55L70 34" stroke="#10B981" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="6" fill="#38BDF8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm font-extrabold brand-gradient-text leading-none">TRADE WORLD</h1>
+                    <span class="text-[10px] text-amber-400 font-semibold">ADMIN PANEL</span>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="p-2.5 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Backdrop (Mobile) -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+            <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700/80 flex items-center justify-center logo-glow shrink-0">
+                    <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="sideGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#F59E0B"/>
+                                <stop offset="50%" stop-color="#10B981"/>
+                                <stop offset="100%" stop-color="#06B6D4"/>
+                            </linearGradient>
+                            <linearGradient id="sideGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#EC4899"/>
+                                <stop offset="100%" stop-color="#8B5CF6"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="42" stroke="url(#sideGrad1)" stroke-width="6" stroke-dasharray="190 35" stroke-linecap="round"/>
+                        <ellipse cx="50" cy="50" rx="34" ry="15" transform="rotate(-28 50 50)" stroke="url(#sideGrad2)" stroke-width="4"/>
+                        <path d="M30 62L42 48L52 55L70 34" stroke="#FBBF24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="50" cy="50" r="5" fill="#38BDF8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold tracking-tight brand-gradient-text leading-tight">TRADE WORLD</h2>
+                    <span class="text-[10px] font-bold tracking-wider text-amber-400 uppercase">SUB-PANEL & ADMIN</span>
+                </div>
+            </div>
+
+            <!-- Logged-in Admin Mini Card -->
+            <div class="px-4 py-3 mx-4 mt-4 rounded-xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div id="sidebar-admin-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-xs shrink-0">
+                        TW
+                    </div>
+                    <div class="truncate">
+                        <p id="sidebar-admin-name" class="text-xs font-semibold text-white truncate">Trade World Admin</p>
+                        <p id="sidebar-admin-role" class="text-[10px] text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Super Admin
+                        </p>
+                    </div>
+                </div>
+                <span id="sidebar-ref-badge" class="text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded">
+                    TRADEWORLD2026
+                </span>
+            </div>
+
+            <!-- Supabase Sync Pill -->
+            <div class="px-4 mt-2.5">
+                <button type="button" onclick="syncFromSupabase(true)" class="w-full px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 flex items-center justify-between text-xs transition cursor-pointer">
+                    <span class="flex items-center gap-2 text-slate-300">
+                        <span id="sb-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="sb-status-text">Supabase Ready</span>
+                    </span>
+                    <span class="text-[10px] font-semibold text-cyan-400"><i class="fa-solid fa-rotate mr-1"></i>Sync</span>
+                </button>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition text-left bg-amber-500 text-slate-950 font-semibold">
+                    <i class="fa-solid fa-gauge-high w-5 text-center"></i>
+                    <span>Dashboard Overview</span>
+                </button>
+                <button onclick="switchTab('clients')" data-tab="clients" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-users w-5 text-center"></i>
+                        <span>Client List & Control</span>
+                    </div>
+                    <span id="badge-clients" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-money-bill-transfer w-5 text-center"></i>
+                        <span>Deposit & Withdraw</span>
+                    </div>
+                    <span id="badge-pending-tx" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('kyc')" data-tab="kyc" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-id-card-clip w-5 text-center"></i>
+                        <span>KYC Verification</span>
+                    </div>
+                    <span id="badge-pending-kyc" class="text-xs bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('admins')" data-tab="admins" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-user-plus w-5 text-center"></i>
+                        <span>Sub-Admin Management</span>
+                    </div>
+                    <span id="badge-admins" class="text-xs bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded-full">1</span>
+                </button>
+                <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left">
+                    <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                    <span>Profile & Referral Code</span>
+                </button>
+                <button onclick="switchTab('cms')" data-tab="cms" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left">
+                    <i class="fa-solid fa-sliders w-5 text-center"></i>
+                    <span>CMS & Payment Settings</span>
+                </button>
+            </nav>
+
+            <!-- Logout -->
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-sm font-semibold transition cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout Admin</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Workspace -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-full">
+
+            <!-- Top Bar Info -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800/80">
+                <div>
+                    <h1 id="page-title" class="text-xl sm:text-2xl font-bold text-white">Dashboard Overview</h1>
+                    <p id="page-subtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">TRADE WORLD ADMIN PANEL — Real-time Forex & Crypto Control</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openSupabaseModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-database"></i> Supabase Config
+                    </button>
+                    <button onclick="switchTab('admins')" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-user-shield"></i> + Create Sub-Admin
+                    </button>
+                    <button onclick="openAddTxModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Manual Deposit/Withdraw
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 1: DASHBOARD OVERVIEW ==================== -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-slate-400 uppercase">Total Clients</span>
+                            <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-total-clients" class="text-2xl font-extrabold text-white">0</div>
+                        <p id="kpi-active-clients" class="text-xs text-emerald-400 mt-1">0 Active accounts</p>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-slate-400 uppercase">Total Client Balance</span>
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-total-balance" class="text-2xl font-extrabold text-white">$0.00</div>
+                        <p class="text-xs text-slate-400 mt-1">Combined Forex & Crypto equity</p>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-slate-400 uppercase">Pending Requests</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-pending-tx" class="text-2xl font-extrabold text-amber-400">0</div>
+                        <p class="text-xs text-slate-400 mt-1">Crypto & UPI Deposits/Withdrawals</p>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-slate-400 uppercase">Pending KYC</span>
+                            <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center">
+                                <i class="fa-solid fa-id-card"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-pending-kyc" class="text-2xl font-extrabold text-rose-400">0</div>
+                        <p class="text-xs text-slate-400 mt-1">Awaiting document verification</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Active Payment Channels</h3>
+                            <button onclick="switchTab('cms')" class="text-xs text-amber-400 hover:underline">Edit</button>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-emerald-400"><i class="fa-solid fa-mobile-screen-button mr-1"></i> UPI Gateway</span>
+                                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">ACTIVE</span>
+                            </div>
+                            <p id="dash-upi-id" class="text-xs font-mono text-slate-300 truncate">tradeworld@ybl</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-amber-400"><i class="fa-brands fa-bitcoin mr-1"></i> Crypto USDT (BEP20/TRC20)</span>
+                                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">ACTIVE</span>
+                            </div>
+                            <p id="dash-crypto-addr" class="text-xs font-mono text-slate-300 truncate">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400">Trade World Referral Code</p>
+                                <p id="dash-ref-code" class="text-sm font-mono font-bold text-amber-400">TRADEWORLD2026</p>
+                            </div>
+                            <button onclick="copyReferralCode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white transition cursor-pointer">
+                                <i class="fa-regular fa-copy mr-1"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-white">Recent Deposit & Withdraw Requests</h3>
+                            <button onclick="switchTab('transactions')" class="text-xs text-amber-400 hover:underline">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                        <th class="py-2.5 px-3">Client</th>
+                                        <th class="py-2.5 px-3">Type</th>
+                                        <th class="py-2.5 px-3">Method</th>
+                                        <th class="py-2.5 px-3">Amount</th>
+                                        <th class="py-2.5 px-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-recent-tx" class="divide-y divide-slate-800/60 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: CLIENT LIST & CONTROL ==================== -->
+            <section id="tab-clients" class="tab-content hidden space-y-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
+                            <input type="text" id="client-search" oninput="renderClients()" placeholder="Search by Client Name, ID, Email or Phone..."
+                                class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <select id="client-status-filter" onchange="renderClients()" class="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                            <option value="ALL">All Status</option>
+                            <option value="Active">Active Only</option>
+                            <option value="Blocked">Blocked Only</option>
+                        </select>
+                    </div>
+                    <button onclick="openAddClientModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-user-plus"></i> Add New Client
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                    <th class="py-3.5 px-4">Client ID & Name</th>
+                                    <th class="py-3.5 px-4">Contact</th>
+                                    <th class="py-3.5 px-4">Wallet Balance</th>
+                                    <th class="py-3.5 px-4">KYC Status</th>
+                                    <th class="py-3.5 px-4">Account Status</th>
+                                    <th class="py-3.5 px-4 text-right">Admin Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: DEPOSIT & WITHDRAW ==================== -->
+            <section id="tab-transactions" class="tab-content hidden space-y-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <select id="tx-type-filter" onchange="renderTransactions()" class="px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-amber-500">
+                            <option value="ALL">All Types (Deposit & Withdraw)</option>
+                            <option value="Deposit">Deposits Only</option>
+                            <option value="Withdraw">Withdrawals Only</option>
+                        </select>
+                        <select id="tx-method-filter" onchange="renderTransactions()" class="px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-amber-500">
+                            <option value="ALL">All Methods (Crypto & UPI)</option>
+                            <option value="Crypto (USDT BEP20)">Crypto (USDT BEP20)</option>
+                            <option value="Crypto (USDT TRC20)">Crypto (USDT TRC20)</option>
+                            <option value="UPI">UPI Transfer</option>
+                        </select>
+                        <select id="tx-status-filter" onchange="renderTransactions()" class="px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-amber-500">
+                            <option value="ALL">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <button onclick="openAddTxModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-plus mr-1"></i> New Entry
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                    <th class="py-3.5 px-4">TX ID & Date</th>
+                                    <th class="py-3.5 px-4">Client</th>
+                                    <th class="py-3.5 px-4">Type</th>
+                                    <th class="py-3.5 px-4">Method & Details</th>
+                                    <th class="py-3.5 px-4">Amount</th>
+                                    <th class="py-3.5 px-4">Status</th>
+                                    <th class="py-3.5 px-4 text-right">Approval</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tx-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: KYC VERIFICATION ==================== -->
+            <section id="tab-kyc" class="tab-content hidden space-y-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Client KYC Document Verification</h3>
+                        <p class="text-xs text-slate-400">Verify client identity documents before enabling high-limit withdrawals.</p>
+                    </div>
+                    <div id="kyc-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 5: SUB-ADMIN MANAGEMENT ==================== -->
+            <section id="tab-admins" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-white">Create Sub-Admin</h3>
+                                <p class="text-[11px] text-slate-400">Add Trade World Sub-Panel operator</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="createNewAdmin(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Admin Full Name</label>
+                                <input type="text" id="create-adm-name" required placeholder="e.g. Srinivas Rao"
+                                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Login Email ID</label>
+                                <input type="email" id="create-adm-email" required placeholder="srinivas@tradeworld.com"
+                                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Phone / WhatsApp</label>
+                                <input type="text" id="create-adm-phone" required placeholder="+91 98480 00000"
+                                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Admin Role & Permissions</label>
+                                <select id="create-adm-role" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500">
+                                    <option value="Trade World Sub-Admin">Trade World Sub-Admin</option>
+                                    <option value="Super Admin">Super Admin (Full Control)</option>
+                                    <option value="Finance Manager">Finance Manager (Deposits/Withdraws)</option>
+                                    <option value="KYC & Support">KYC & Client Support</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Create Login Password</label>
+                                <input type="text" id="create-adm-password" required placeholder="Enter strong password"
+                                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:border-cyan-500">
+                            </div>
+                            <button type="submit" class="w-full py-3 mt-1 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:opacity-95 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                                <i class="fa-solid fa-plus-circle mr-1.5"></i> Create Admin Account
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                        <div class="mb-4">
+                            <h3 class="text-base font-bold text-white">Authorized Admin Accounts</h3>
+                            <p class="text-xs text-slate-400">All admins listed below can log in to the TRADE WORLD Admin Panel.</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                        <th class="py-3 px-4">Admin Name & ID</th>
+                                        <th class="py-3 px-4">Login Email</th>
+                                        <th class="py-3 px-4">Role</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admins-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 6: ADMIN PROFILE & REFERRAL CODE ==================== -->
+            <section id="tab-profile" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                        <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-user-tie text-amber-400"></i> Current Admin Profile Details
+                        </h3>
+                        <form onsubmit="saveAdminProfile(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Admin Full Name</label>
+                                <input type="text" id="prof-name" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Admin Email</label>
+                                <input type="email" id="prof-email" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Support Phone / WhatsApp</label>
+                                <input type="text" id="prof-phone" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Admin Login Password</label>
+                                <input type="password" id="prof-password" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Update My Profile
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-share-nodes text-amber-400"></i> Trade World Master Referral Code
+                            </h3>
+                            <p class="text-xs text-slate-400 mb-5">Share this referral code or invite link with new traders under Trade World.</p>
+
+                            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 to-emerald-500/5 border border-amber-500/30 mb-5">
+                                <label class="block text-[11px] uppercase tracking-wider text-amber-400 font-semibold mb-1.5">Your Active Referral Code</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="prof-ref-code" class="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-base font-bold text-white uppercase focus:border-amber-500">
+                                    <button type="button" onclick="updateReferralCode()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
+                                        Save Code
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Client Registration Referral Link</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" id="prof-ref-link" readonly class="flex-1 px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-slate-300">
+                                        <button type="button" onclick="copyReferralCode()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                                            <i class="fa-regular fa-copy mr-1"></i> Copy
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-800 grid grid-cols-2 gap-4">
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <p class="text-xs text-slate-400">Referred Clients</p>
+                                <p id="ref-total-count" class="text-xl font-extrabold text-white mt-0.5">0</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <p class="text-xs text-slate-400">IB Commission Rate</p>
+                                <p class="text-xl font-extrabold text-emerald-400 mt-0.5">15%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 7: CMS & PAYMENT SETTINGS ==================== -->
+            <section id="tab-cms" class="tab-content hidden space-y-6">
+                <form onsubmit="saveCmsSettings(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">CMS & Payment Gateway Configuration</h3>
+                            <p class="text-xs text-slate-400">Changes saved here sync with Supabase and the Trade World Client Panel.</p>
+                        </div>
+                        <button type="button" onclick="resetDemoDatabase()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition cursor-pointer self-start">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Demo Data
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">General Website Settings</h4>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Platform / Website Name</label>
+                                <input type="text" id="cms-site-name" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Client Dashboard Announcement Banner</label>
+                                <input type="text" id="cms-announcement" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Min Deposit ($)</label>
+                                    <input type="number" id="cms-min-deposit" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Min Withdraw ($)</label>
+                                    <input type="number" id="cms-min-withdraw" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                                <div>
+                                    <p class="text-xs font-semibold text-white">Maintenance Mode</p>
+                                    <p class="text-[11px] text-slate-400">Temporarily pause client trading & logins</p>
+                                </div>
+                                <input type="checkbox" id="cms-maintenance" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Deposit Receiving Accounts (Crypto & UPI)</h4>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Official UPI ID (For INR Deposits)</label>
+                                <input type="text" id="cms-upi-id" required placeholder="yourname@upi" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-mono text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">USDT (BEP20 - BSC) Wallet Address</label>
+                                <input type="text" id="cms-bep20" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">USDT (TRC20 - TRON) Wallet Address</label>
+                                <input type="text" id="cms-trc20" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">USD to INR Conversion Rate (₹)</label>
+                                <input type="number" step="0.1" id="cms-usd-rate" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-800 flex justify-end">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:opacity-95 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer">
+                            <i class="fa-solid fa-check-circle mr-1.5"></i> Save All CMS Settings
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Client Password Reset -->
+    <div id="modal-reset-pass" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white"><i class="fa-solid fa-key text-amber-400 mr-2"></i>Reset Client Password</h3>
+                <button onclick="closeModal('modal-reset-pass')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Setting a new login password for <strong id="reset-pass-client-name" class="text-white"></strong> (<span id="reset-pass-client-id" class="font-mono text-amber-400"></span>).</p>
+            <form onsubmit="submitClientPasswordReset(event)" class="space-y-4">
+                <input type="hidden" id="reset-pass-hidden-id">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">New Temporary Password</label>
+                    <input type="text" id="reset-pass-input" value="TradeWorld@123" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-mono text-white focus:border-amber-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-reset-pass')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Adjust Client Balance -->
+    <div id="modal-balance" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white"><i class="fa-solid fa-wallet text-emerald-400 mr-2"></i>Adjust Client Balance</h3>
+                <button onclick="closeModal('modal-balance')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Client: <strong id="bal-client-name" class="text-white"></strong> | Current: <strong id="bal-current" class="text-emerald-400"></strong></p>
+            <form onsubmit="submitBalanceUpdate(event)" class="space-y-4">
+                <input type="hidden" id="bal-hidden-id">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Action Type</label>
+                    <select id="bal-action-type" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                        <option value="add">Add Funds (+ Credit)</option>
+                        <option value="deduct">Deduct Funds (- Debit)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Amount (USD $)</label>
+                    <input type="number" step="0.01" min="1" id="bal-amount" required placeholder="100.00" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-balance')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Confirm Balance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add New Client -->
+    <div id="modal-add-client" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white"><i class="fa-solid fa-user-plus text-emerald-400 mr-2"></i>Register New Client</h3>
+                <button onclick="closeModal('modal-add-client')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitNewClient(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+                    <input type="text" id="new-cl-name" required placeholder="e.g. Karthik Reddy" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Email Address</label>
+                    <input type="email" id="new-cl-email" required placeholder="karthik@example.com" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
+                    <input type="text" id="new-cl-phone" required placeholder="+91 9876543210" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Initial Deposit ($)</label>
+                        <input type="number" id="new-cl-balance" value="0" min="0" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Password</label>
+                        <input type="text" id="new-cl-pass" value="Client@123" required class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-client')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Create Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Manual Deposit/Withdraw Entry -->
+    <div id="modal-add-tx" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white"><i class="fa-solid fa-money-bill-transfer text-amber-400 mr-2"></i>Add Deposit / Withdraw</h3>
+                <button onclick="closeModal('modal-add-tx')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitManualTx(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Select Client</label>
+                    <select id="tx-modal-client" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Transaction Type</label>
+                        <select id="tx-modal-type" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                            <option value="Deposit">Deposit</option>
+                            <option value="Withdraw">Withdraw</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Payment Method</label>
+                        <select id="tx-modal-method" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                            <option value="UPI">UPI</option>
+                            <option value="Crypto (USDT BEP20)">Crypto (USDT BEP20)</option>
+                            <option value="Crypto (USDT TRC20)">Crypto (USDT TRC20)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Amount (USD $)</label>
+                    <input type="number" step="0.01" min="1" id="tx-modal-amount" required placeholder="250.00" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">UPI ID / Crypto TX Hash</label>
+                    <input type="text" id="tx-modal-ref" required placeholder="UTR / Wallet Address" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-tx')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer">Create & Approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SUPABASE CONNECTION MODAL ==================== -->
+    <div id="supabase-config-modal" class="hidden fixed inset-0 z-[98] bg-black/80 backdrop-blur-md items-center justify-center p-4">
+        <div class="w-full max-w-md bg-cardBg border border-amber-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-black text-textMain">Connect Supabase Project</h3>
+                    <p class="text-xs text-textMuted">TRADE WORLD Supabase Project URL & Anon Key</p>
+                </div>
+                <button type="button" onclick="closeSupabaseModal()" class="p-1.5 rounded-lg bg-elevatedBg text-textMuted hover:text-textMain cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="saveSupabaseConfigModal(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Supabase Project URL</label>
+                    <input id="sb-url-input" type="url" required placeholder="https://epokzmzlbptxfgzpjudv.supabase.co"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-xs font-mono text-textMain focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Supabase Anon Key</label>
+                    <input id="sb-key-input" type="text" required placeholder="sb_publishable_rLBrHplZgbuBxZwUfLtmMw_vzhFYZDm"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-xs font-mono text-textMain focus:outline-none focus:border-amber-500" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer">
+                    Save & Connect Supabase
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC, TRADE WORLD & SUPABASE SYNC ==================== -->
+    <script>
+        const DB_KEY = 'trade_world_db';
+        const SESSION_KEY = 'trade_world_admin_session';
+        const SB_CONFIG_KEY = 'trade_world_supabase_config';
+        const SB_TABLE = 'trade_world_state';
+        const SB_ROW_ID = 'main';
+
+        const DEFAULT_SB_CONFIG = {
+            url: 'https://epokzmzlbptxfgzpjudv.supabase.co',
+            anonKey: 'sb_publishable_rLBrHplZgbuBxZwUfLtmMw_vzhFYZDm'
+        };
+
+        let sbClient = null;
+        let isSyncingFromCloud = false;
+        let pushDebounceTimer = null;
+        let pollIntervalTimer = null;
+
+        const defaultDatabase = {
+            adminProfile: {
+                id: 'TW-ADM-01',
+                name: 'Trade World Master Admin',
+                email: 'admin@tradeworld.com',
+                phone: '+91 98480 12345',
+                password: 'Admin@123',
+                role: 'Super Admin',
+                status: 'Active',
+                referralCode: 'TRADEWORLD2026'
+            },
+            admins: [
+                {
+                    id: 'TW-ADM-01',
+                    name: 'Trade World Master Admin',
+                    email: 'admin@tradeworld.com',
+                    phone: '+91 98480 12345',
+                    password: 'Admin@123',
+                    role: 'Super Admin',
+                    status: 'Active'
+                }
+            ],
+            cmsSettings: {
+                siteName: 'TRADE WORLD FOREX & CRYPTO',
+                announcement: 'Welcome to Trade World! Instant UPI & USDT (BEP20/TRC20) Deposits & Withdrawals 24/7.',
+                minDeposit: 10,
+                minWithdraw: 20,
+                maintenanceMode: false,
+                upiId: 'tradeworld@ybl',
+                bep20Address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+                trc20Address: 'TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL',
+                usdToInr: 86.5
+            },
+            clients: [
+                {
+                    id: 'TW-1001',
+                    name: 'Ramesh Kumar',
+                    email: 'ramesh.k@gmail.com',
+                    phone: '+91 98491 22334',
+                    password: 'User@123',
+                    balance: 1450.00,
+                    status: 'Active',
+                    kycStatus: 'Verified',
+                    kycDocType: 'ID & PAN Card',
+                    kycDocNumber: 'XXXX-XXXX-4821 / ABCDE1234F',
+                    referredBy: 'TRADEWORLD2026'
+                },
+                {
+                    id: 'TW-1002',
+                    name: 'Sujatha G',
+                    email: 'sujatha.g@gmail.com',
+                    phone: '+91 90001 55667',
+                    password: 'User@123',
+                    balance: 620.50,
+                    status: 'Active',
+                    kycStatus: 'Pending',
+                    kycDocType: 'PAN Card',
+                    kycDocNumber: 'FGHIJ5678K',
+                    referredBy: 'TRADEWORLD2026'
+                },
+                {
+                    id: 'TW-1003',
+                    name: 'Anand Rao',
+                    email: 'anand.rao@yahoo.com',
+                    phone: '+91 99887 76655',
+                    password: 'User@123',
+                    balance: 3200.00,
+                    status: 'Active',
+                    kycStatus: 'Pending',
+                    kycDocType: 'Passport',
+                    kycDocNumber: 'Z4829104',
+                    referredBy: 'TRADEWORLD2026'
+                },
+                {
+                    id: 'TW-1004',
+                    name: 'Priya Sharma',
+                    email: 'priya.s@gmail.com',
+                    phone: '+91 91234 56789',
+                    password: 'User@123',
+                    balance: 0.00,
+                    status: 'Blocked',
+                    kycStatus: 'Rejected',
+                    kycDocType: 'Identity Card',
+                    kycDocNumber: 'XXXX-XXXX-9910',
+                    referredBy: 'DIRECT'
+                }
+            ],
+            transactions: [
+                {
+                    id: 'TX-9081',
+                    clientId: 'TW-1002',
+                    clientName: 'Sujatha G',
+                    type: 'Deposit',
+                    method: 'UPI',
+                    details: 'UTR: 432981726354 (sujatha@okaxis)',
+                    amount: 250.00,
+                    status: 'Pending',
+                    date: '2026-12-06 15:40'
+                },
+                {
+                    id: 'TX-9082',
+                    clientId: 'TW-1003',
+                    clientName: 'Anand Rao',
+                    type: 'Withdraw',
+                    method: 'Crypto (USDT BEP20)',
+                    details: '0x94aB...81cE2',
+                    amount: 500.00,
+                    status: 'Pending',
+                    date: '2026-12-06 14:15'
+                },
+                {
+                    id: 'TX-9080',
+                    clientId: 'TW-1001',
+                    clientName: 'Ramesh Kumar',
+                    type: 'Deposit',
+                    method: 'Crypto (USDT TRC20)',
+                    details: 'TXID: 8f9c2a...771b',
+                    amount: 1000.00,
+                    status: 'Approved',
+                    date: '2026-12-05 19:20'
+                },
+                {
+                    id: 'TX-9079',
+                    clientId: 'TW-1001',
+                    clientName: 'Ramesh Kumar',
+                    type: 'Withdraw',
+                    method: 'UPI',
+                    details: 'ramesh@ybl',
+                    amount: 150.00,
+                    status: 'Approved',
+                    date: '2026-12-04 11:05'
+                }
+            ]
+        };
+
+        let db = loadDB();
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(DB_KEY);
+                if (!raw) {
+                    localStorage.setItem(DB_KEY, JSON.stringify(defaultDatabase));
+                    return JSON.parse(JSON.stringify(defaultDatabase));
+                }
+                const parsed = JSON.parse(raw);
+                if (!parsed.admins || !Array.isArray(parsed.admins) || parsed.admins.length === 0) {
+                    parsed.admins = [{
+                        id: 'TW-ADM-01',
+                        name: parsed.adminProfile?.name || 'Trade World Master Admin',
+                        email: parsed.adminProfile?.email || 'admin@tradeworld.com',
+                        phone: parsed.adminProfile?.phone || '+91 98480 12345',
+                        password: parsed.adminProfile?.password || 'Admin@123',
+                        role: 'Super Admin',
+                        status: 'Active'
+                    }];
+                    localStorage.setItem(DB_KEY, JSON.stringify(parsed));
+                }
+                return parsed;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultDatabase));
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            refreshAllViews();
+            if (!isSyncingFromCloud && sbClient) {
+                clearTimeout(pushDebounceTimer);
+                pushDebounceTimer = setTimeout(() => {
+                    pushToSupabase(false);
+                }, 250);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-amber-500/50 text-amber-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-amber-400'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==================== SUPABASE SYNC FUNCTIONS ====================
+        function cleanSupabaseUrl(rawUrl) {
+            let url = (rawUrl || '').trim();
+            url = url.replace(/^https?:\/\/https?:\/\//i, 'https://');
+            return url.replace(/\/+$/, '');
+        }
+
+        function getSupabaseConfig() {
+            try {
+                const raw = localStorage.getItem(SB_CONFIG_KEY);
+                if (!raw) return DEFAULT_SB_CONFIG;
+                const parsed = JSON.parse(raw);
+                const cleanUrl = cleanSupabaseUrl(parsed.url);
+                const anonKey = (parsed.anonKey || '').trim();
+                if (!cleanUrl || !anonKey) return DEFAULT_SB_CONFIG;
+                return { url: cleanUrl, anonKey };
+            } catch (e) {
+                return DEFAULT_SB_CONFIG;
+            }
+        }
+
+        function setSupabaseStatusUI(state, label) {
+            const dot = document.getElementById('sb-status-dot');
+            const text = document.getElementById('sb-status-text');
+            const loginDot = document.getElementById('login-sb-dot');
+            const loginStatus = document.getElementById('login-sb-status');
+
+            const dotClass = state === 'connected'
+                ? 'w-2 h-2 rounded-full bg-emerald-400'
+                : state === 'error'
+                ? 'w-2 h-2 rounded-full bg-rose-400'
+                : 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+
+            if (dot) dot.className = dotClass;
+            if (text) text.textContent = label;
+            if (loginDot) loginDot.className = dotClass;
+            if (loginStatus) loginStatus.textContent = label;
+        }
+
+        function openSupabaseModal() {
+            const modal = document.getElementById('supabase-config-modal');
+            if (!modal) return;
+            const cfg = getSupabaseConfig();
+            const urlInput = document.getElementById('sb-url-input');
+            const keyInput = document.getElementById('sb-key-input');
+            if (urlInput) urlInput.value = cfg.url;
+            if (keyInput) keyInput.value = cfg.anonKey;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSupabaseModal() {
+            const modal = document.getElementById('supabase-config-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveSupabaseConfigModal(e) {
+            e.preventDefault();
+            const cleanUrl = cleanSupabaseUrl(document.getElementById('sb-url-input').value);
+            const anonKey = document.getElementById('sb-key-input').value.trim();
+
+            if (!cleanUrl || !anonKey) {
+                showToast('Please enter both Supabase URL and Key.', 'error');
+                return;
+            }
+
+            localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url: cleanUrl, anonKey }));
+            closeSupabaseModal();
+            await initSupabaseConnection(true);
+        }
+
+        function mergeCloudPayload(payload) {
+            if (!payload || typeof payload !== 'object') return;
+            isSyncingFromCloud = true;
+            try {
+                if (payload.adminProfile) db.adminProfile = { ...db.adminProfile, ...payload.adminProfile };
+                if (Array.isArray(payload.admins) && payload.admins.length > 0) db.admins = payload.admins;
+                if (payload.cmsSettings) db.cmsSettings = { ...db.cmsSettings, ...payload.cmsSettings };
+                if (Array.isArray(payload.clients)) db.clients = payload.clients;
+                if (Array.isArray(payload.transactions)) db.transactions = payload.transactions;
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+                refreshAllViews();
+            } finally {
+                isSyncingFromCloud = false;
+            }
+        }
+
+        async function syncFromSupabase(showToastMsg = false) {
+            if (!sbClient) {
+                if (showToastMsg) showToast('Supabase client not initialized.', 'error');
+                return false;
+            }
+            try {
+                const { data, error } = await sbClient
+                    .from(SB_TABLE)
+                    .select('payload, updated_at')
+                    .eq('id', SB_ROW_ID)
+                    .maybeSingle();
+
+                if (error) {
+                    console.warn('Supabase sync pull error:', error.message);
+                    setSupabaseStatusUI('error', 'Supabase Table/Policy Pending');
+                    if (showToastMsg) showToast(`Supabase: ${error.message}`, 'error');
+                    return false;
+                }
+
+                setSupabaseStatusUI('connected', 'Supabase Connected');
+                if (data && data.payload) {
+                    mergeCloudPayload(data.payload);
+                    if (showToastMsg) showToast('Synced latest Trade World data from Supabase!', 'success');
+                    return true;
+                }
+                return false;
+            } catch (err) {
+                console.warn('Supabase sync exception:', err);
+                setSupabaseStatusUI('error', 'Supabase Offline');
+                if (showToastMsg) showToast('Network error while syncing Supabase.', 'error');
+                return false;
+            }
+        }
+
+        async function pushToSupabase(showToastMsg = false) {
+            if (!sbClient || isSyncingFromCloud) return false;
+            try {
+                const payload = {
+                    adminProfile: db.adminProfile,
+                    admins: db.admins,
+                    cmsSettings: db.cmsSettings,
+                    clients: db.clients,
+                    transactions: db.transactions
+                };
+
+                const { error } = await sbClient
+                    .from(SB_TABLE)
+                    .upsert(
+                        {
+                            id: SB_ROW_ID,
+                            payload,
+                            updated_at: new Date().toISOString()
+                        },
+                        { onConflict: 'id' }
+                    );
+
+                if (error) {
+                    console.warn('Supabase push error:', error.message);
+                    setSupabaseStatusUI('error', 'Supabase Push Error');
+                    if (showToastMsg) showToast(`Push failed: ${error.message}`, 'error');
+                    return false;
+                }
+
+                setSupabaseStatusUI('connected', 'Supabase Synced');
+                if (showToastMsg) showToast('Saved to Supabase cloud!', 'success');
+                return true;
+            } catch (err) {
+                console.warn('Supabase push exception:', err);
+                return false;
+            }
+        }
+
+        async function initSupabaseConnection(showStatusToast = false) {
+            const cfg = getSupabaseConfig();
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                setSupabaseStatusUI('error', 'SDK Not Loaded');
+                return false;
+            }
+
+            try {
+                sbClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+                    auth: { persistSession: false }
+                });
+                const pulled = await syncFromSupabase(false);
+                if (!pulled) {
+                    await pushToSupabase(false);
+                }
+
+                if (pollIntervalTimer) clearInterval(pollIntervalTimer);
+                pollIntervalTimer = setInterval(() => {
+                    syncFromSupabase(false);
+                }, 15000);
+
+                if (showStatusToast) {
+                    showToast('Supabase connected for TRADE WORLD!', 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error('Supabase init failed:', err);
+                setSupabaseStatusUI('error', 'Supabase Config Error');
+                if (showStatusToast) showToast('Failed to connect Supabase.', 'error');
+                return false;
+            }
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function getCurrentAdmin() {
+            const loggedEmail = sessionStorage.getItem(SESSION_KEY);
+            if (!loggedEmail) return null;
+            return db.admins.find(a => a.email.toLowerCase() === loggedEmail.toLowerCase() && a.status === 'Active') || null;
+        }
+
+        function checkAuth() {
+            const currentAdmin = getCurrentAdmin();
+            if (currentAdmin) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('admin-app').classList.remove('hidden');
+                refreshAllViews();
+            } else {
+                sessionStorage.removeItem(SESSION_KEY);
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('admin-app').classList.add('hidden');
+            }
+        }
+
+        function toggleLoginPasswordVisibility() {
+            const pwdInput = document.getElementById('login-password');
+            const icon = document.getElementById('login-eye-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                pwdInput.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-password').value.trim();
+
+            const matchedAdmin = db.admins.find(a => a.email.toLowerCase() === email && a.password === pass);
+
+            if (!matchedAdmin) {
+                showToast('Invalid Admin Email or Password!', 'error');
+                return;
+            }
+            if (matchedAdmin.status !== 'Active') {
+                showToast('This Admin account has been suspended!', 'error');
+                return;
+            }
+
+            sessionStorage.setItem(SESSION_KEY, matchedAdmin.email);
+            document.getElementById('login-form').reset();
+            showToast(`Welcome back to TRADE WORLD, ${matchedAdmin.name}!`, 'success');
+            checkAuth();
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem(SESSION_KEY);
+            document.getElementById('login-form').reset();
+            showToast('Logged out safely.', 'info');
+            checkAuth();
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm transition text-left bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/10';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition text-left';
+                }
+            });
+
+            const titles = {
+                dashboard: ['Dashboard Overview', 'TRADE WORLD ADMIN PANEL — Real-time Forex & Crypto Control'],
+                clients: ['Client List & Account Control', 'Manage clients, block/unblock access, reset passwords & adjust funds'],
+                transactions: ['Deposits & Withdrawals (Crypto & UPI)', 'Approve or reject client USDT (BEP20/TRC20) and UPI requests'],
+                kyc: ['KYC Verification Center', 'Review client identity documents and approve trading accounts'],
+                admins: ['Sub-Admin Creation & Role Management', 'Create new Sub-Admins, assign roles & control panel access'],
+                profile: ['Admin Profile & Master Referral Code', 'Update your personal admin credentials and Trade World referral code'],
+                cms: ['CMS & Payment Gateway Settings', 'Configure website info, UPI ID, Crypto wallets & limits']
+            };
+            document.getElementById('page-title').textContent = titles[tabName][0];
+            document.getElementById('page-subtitle').textContent = titles[tabName][1];
+
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // ==================== RENDER VIEWS ====================
+        function refreshAllViews() {
+            const currentAdmin = getCurrentAdmin() || db.admins[0];
+
+            document.getElementById('sidebar-admin-name').textContent = currentAdmin.name;
+            document.getElementById('sidebar-admin-role').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> ${currentAdmin.role}`;
+            const initials = currentAdmin.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('sidebar-admin-avatar').textContent = initials || 'TW';
+
+            document.getElementById('sidebar-ref-badge').textContent = db.adminProfile.referralCode;
+            document.getElementById('badge-clients').textContent = db.clients.length;
+            document.getElementById('badge-admins').textContent = db.admins.length;
+
+            const pendingTx = db.transactions.filter(t => t.status === 'Pending').length;
+            const pendingKyc = db.clients.filter(c => c.kycStatus === 'Pending').length;
+            document.getElementById('badge-pending-tx').textContent = pendingTx;
+            document.getElementById('badge-pending-kyc').textContent = pendingKyc;
+
+            const activeClients = db.clients.filter(c => c.status === 'Active').length;
+            const totalBalance = db.clients.reduce((sum, c) => sum + Number(c.balance || 0), 0);
+
+            document.getElementById('kpi-total-clients').textContent = db.clients.length;
+            document.getElementById('kpi-active-clients').textContent = `${activeClients} Active accounts`;
+            document.getElementById('kpi-total-balance').textContent = `$${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('kpi-pending-tx').textContent = pendingTx;
+            document.getElementById('kpi-pending-kyc').textContent = pendingKyc;
+
+            document.getElementById('dash-upi-id').textContent = db.cmsSettings.upiId;
+            document.getElementById('dash-crypto-addr').textContent = db.cmsSettings.bep20Address;
+            document.getElementById('dash-ref-code').textContent = db.adminProfile.referralCode;
+
+            renderDashboardRecentTx();
+            renderClients();
+            renderTransactions();
+            renderKYC();
+            renderAdmins();
+            populateProfileAndCmsForms();
+        }
+
+        function renderDashboardRecentTx() {
+            const tbody = document.getElementById('dash-recent-tx');
+            const recent = db.transactions.slice(0, 5);
+            tbody.innerHTML = recent.map(tx => `
+                <tr class="hover:bg-slate-800/30">
+                    <td class="py-2.5 px-3 font-medium text-white">${tx.clientName}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="${tx.type === 'Deposit' ? 'text-emerald-400' : 'text-amber-400'} font-semibold">${tx.type}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-300">${tx.method}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-white">$${Number(tx.amount).toFixed(2)}</td>
+                    <td class="py-2.5 px-3">${getStatusBadge(tx.status)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderClients() {
+            const search = (document.getElementById('client-search')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('client-status-filter')?.value || 'ALL';
+            const tbody = document.getElementById('clients-table-body');
+
+            const filtered = db.clients.filter(c => {
+                const matchesSearch = c.name.toLowerCase().includes(search) ||
+                    c.id.toLowerCase().includes(search) ||
+                    c.email.toLowerCase().includes(search) ||
+                    c.phone.toLowerCase().includes(search);
+                const matchesStatus = statusFilter === 'ALL' || c.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">No clients found matching filters.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-white">${c.name}</div>
+                        <div class="text-[11px] font-mono text-amber-400">${c.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="text-slate-200">${c.email}</div>
+                        <div class="text-[11px] text-slate-400">${c.phone}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-mono font-bold text-emerald-400 text-sm">$${Number(c.balance).toFixed(2)}</div>
+                        <button onclick="openBalanceModal('${c.id}')" class="text-[10px] text-amber-400 hover:underline cursor-pointer">+/- Edit Balance</button>
+                    </td>
+                    <td class="py-3.5 px-4">${getStatusBadge(c.kycStatus)}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${c.status === 'Active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
+                            ${c.status}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openResetPassModal('${c.id}')" title="Reset Client Password" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-key"></i> Reset Pass
+                            </button>
+                            <button onclick="toggleClientBlock('${c.id}')" title="Block / Unblock Client" class="px-2.5 py-1.5 rounded-lg ${c.status === 'Active' ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30'} text-xs font-semibold transition cursor-pointer">
+                                <i class="fa-solid ${c.status === 'Active' ? 'fa-ban' : 'fa-unlock'}"></i> ${c.status === 'Active' ? 'Block' : 'Unblock'}
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTransactions() {
+            const typeF = document.getElementById('tx-type-filter')?.value || 'ALL';
+            const methodF = document.getElementById('tx-method-filter')?.value || 'ALL';
+            const statusF = document.getElementById('tx-status-filter')?.value || 'ALL';
+            const tbody = document.getElementById('tx-table-body');
+
+            const filtered = db.transactions.filter(tx => {
+                return (typeF === 'ALL' || tx.type === typeF) &&
+                       (methodF === 'ALL' || tx.method === methodF) &&
+                       (statusF === 'ALL' || tx.status === statusF);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">No transactions found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(tx => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3.5 px-4">
+                        <div class="font-mono font-bold text-white">${tx.id}</div>
+                        <div class="text-[10px] text-slate-400">${tx.date}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-white">${tx.clientName}</div>
+                        <div class="text-[10px] font-mono text-amber-400">${tx.clientId}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${tx.type === 'Deposit' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">
+                            ${tx.type}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-200">${tx.method}</div>
+                        <div class="text-[11px] font-mono text-slate-400 max-w-[180px] truncate" title="${tx.details}">${tx.details}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-mono font-bold text-white">$${Number(tx.amount).toFixed(2)}</div>
+                        <div class="text-[10px] text-slate-400">≈ ₹${(Number(tx.amount) * db.cmsSettings.usdToInr).toFixed(0)}</div>
+                    </td>
+                    <td class="py-3.5 px-4">${getStatusBadge(tx.status)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        ${tx.status === 'Pending' ? `
+                            <div class="inline-flex gap-1.5">
+                                <button onclick="processTransaction('${tx.id}', 'Approved')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                                    Approve
+                                </button>
+                                <button onclick="processTransaction('${tx.id}', 'Rejected')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 font-semibold text-xs transition cursor-pointer">
+                                    Reject
+                                </button>
+                            </div>
+                        ` : `<span class="text-[11px] text-slate-500">Processed</span>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderKYC() {
+            const grid = document.getElementById('kyc-cards-grid');
+            grid.innerHTML = db.clients.map(c => `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-mono text-amber-400 font-bold">${c.id}</span>
+                            ${getStatusBadge(c.kycStatus)}
+                        </div>
+                        <h4 class="text-sm font-bold text-white">${c.name}</h4>
+                        <p class="text-xs text-slate-400 mb-3">${c.email}</p>
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-1">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Document:</span>
+                                <span class="text-white font-medium">${c.kycDocType || 'ID / PAN'}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">ID Number:</span>
+                                <span class="font-mono text-amber-300">${c.kycDocNumber || 'Pending Upload'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-800/80">
+                        <button onclick="updateClientKYC('${c.id}', 'Verified')" class="flex-1 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-check mr-1"></i> Approve KYC
+                        </button>
+                        <button onclick="updateClientKYC('${c.id}', 'Rejected')" class="flex-1 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-xmark mr-1"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== ADMIN CREATION & MANAGEMENT ====================
+        function renderAdmins() {
+            const tbody = document.getElementById('admins-table-body');
+            const currentAdmin = getCurrentAdmin() || db.admins[0];
+
+            tbody.innerHTML = db.admins.map(adm => {
+                const isPrimary = adm.id === 'TW-ADM-01';
+                const isSelf = adm.email.toLowerCase() === currentAdmin.email.toLowerCase();
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-white flex items-center gap-1.5">
+                                ${adm.name}
+                                ${isSelf ? '<span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded">You</span>' : ''}
+                            </div>
+                            <div class="text-[11px] font-mono text-amber-400">${adm.id} • ${adm.phone}</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-slate-300">${adm.email}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 text-[11px] font-semibold border border-slate-700">
+                                ${adm.role}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">${getStatusBadge(adm.status)}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            ${isPrimary ? '<span class="text-[11px] text-slate-500 italic">Primary Owner</span>' : `
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button onclick="toggleAdminStatus('${adm.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs transition cursor-pointer">
+                                        ${adm.status === 'Active' ? 'Suspend' : 'Activate'}
+                                    </button>
+                                    <button onclick="deleteAdmin('${adm.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs transition cursor-pointer">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function createNewAdmin(e) {
+            e.preventDefault();
+            const name = document.getElementById('create-adm-name').value.trim();
+            const email = document.getElementById('create-adm-email').value.trim().toLowerCase();
+            const phone = document.getElementById('create-adm-phone').value.trim();
+            const role = document.getElementById('create-adm-role').value;
+            const password = document.getElementById('create-adm-password').value.trim();
+
+            if (db.admins.some(a => a.email.toLowerCase() === email)) {
+                showToast('An admin with this email already exists!', 'error');
+                return;
+            }
+
+            const nextNum = String(db.admins.length + 1).padStart(2, '0');
+            const newAdmin = {
+                id: `TW-ADM-${nextNum}`,
+                name,
+                email,
+                phone,
+                password,
+                role,
+                status: 'Active'
+            };
+
+            db.admins.push(newAdmin);
+            saveDB();
+            e.target.reset();
+            showToast(`New Admin "${name}" (${role}) created successfully!`, 'success');
+        }
+
+        function toggleAdminStatus(adminId) {
+            const adm = db.admins.find(a => a.id === adminId);
+            if (!adm || adm.id === 'TW-ADM-01') return;
+            adm.status = adm.status === 'Active' ? 'Suspended' : 'Active';
+            saveDB();
+            showToast(`Admin ${adm.name} is now ${adm.status}.`, adm.status === 'Active' ? 'success' : 'info');
+        }
+
+        function deleteAdmin(adminId) {
+            const idx = db.admins.findIndex(a => a.id === adminId);
+            if (idx === -1 || db.admins[idx].id === 'TW-ADM-01') return;
+            const removedName = db.admins[idx].name;
+            db.admins.splice(idx, 1);
+            saveDB();
+            showToast(`Removed admin account: ${removedName}`, 'info');
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Approved' || status === 'Verified' || status === 'Active') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">${status}</span>`;
+            }
+            if (status === 'Pending') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25">${status}</span>`;
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/25">${status}</span>`;
+        }
+
+        // ==================== CLIENT ACTIONS ====================
+        function toggleClientBlock(clientId) {
+            const client = db.clients.find(c => c.id === clientId);
+            if (!client) return;
+            client.status = client.status === 'Active' ? 'Blocked' : 'Active';
+            saveDB();
+            showToast(`${client.name} is now ${client.status}.`, client.status === 'Active' ? 'success' : 'error');
+        }
+
+        function openResetPassModal(clientId) {
+            const client = db.clients.find(c => c.id === clientId);
+            if (!client) return;
+            document.getElementById('reset-pass-hidden-id').value = client.id;
+            document.getElementById('reset-pass-client-name').textContent = client.name;
+            document.getElementById('reset-pass-client-id').textContent = client.id;
+            document.getElementById('reset-pass-input').value = 'TradeWorld@' + Math.floor(100 + Math.random() * 900);
+            openModal('modal-reset-pass');
+        }
+
+        function submitClientPasswordReset(e) {
+            e.preventDefault();
+            const id = document.getElementById('reset-pass-hidden-id').value;
+            const newPass = document.getElementById('reset-pass-input').value.trim();
+            const client = db.clients.find(c => c.id === id);
+            if (client && newPass) {
+                client.password = newPass;
+                saveDB();
+                closeModal('modal-reset-pass');
+                showToast(`Password updated for ${client.name} (${newPass})`, 'success');
+            }
+        }
+
+        function openBalanceModal(clientId) {
+            const client = db.clients.find(c => c.id === clientId);
+            if (!client) return;
+            document.getElementById('bal-hidden-id').value = client.id;
+            document.getElementById('bal-client-name').textContent = client.name;
+            document.getElementById('bal-current').textContent = `$${Number(client.balance).toFixed(2)}`;
+            document.getElementById('bal-amount').value = '';
+            openModal('modal-balance');
+        }
+
+        function submitBalanceUpdate(e) {
+            e.preventDefault();
+            const id = document.getElementById('bal-hidden-id').value;
+            const action = document.getElementById('bal-action-type').value;
+            const amt = parseFloat(document.getElementById('bal-amount').value);
+            const client = db.clients.find(c => c.id === id);
+            if (!client || isNaN(amt) || amt <= 0) return;
+
+            if (action === 'add') {
+                client.balance = Number(client.balance) + amt;
+            } else {
+                client.balance = Math.max(0, Number(client.balance) - amt);
+            }
+            saveDB();
+            closeModal('modal-balance');
+            showToast(`Updated ${client.name}'s balance to $${client.balance.toFixed(2)}`, 'success');
+        }
+
+        function openAddClientModal() {
+            openModal('modal-add-client');
+        }
+
+        function submitNewClient(e) {
+            e.preventDefault();
+            const nextNum = 1001 + db.clients.length;
+            const newClient = {
+                id: `TW-${nextNum}`,
+                name: document.getElementById('new-cl-name').value.trim(),
+                email: document.getElementById('new-cl-email').value.trim(),
+                phone: document.getElementById('new-cl-phone').value.trim(),
+                password: document.getElementById('new-cl-pass').value.trim(),
+                balance: parseFloat(document.getElementById('new-cl-balance').value) || 0,
+                status: 'Active',
+                kycStatus: 'Pending',
+                kycDocType: 'ID / PAN',
+                kycDocNumber: 'Awaiting Submission',
+                referredBy: db.adminProfile.referralCode
+            };
+            db.clients.unshift(newClient);
+            saveDB();
+            closeModal('modal-add-client');
+            e.target.reset();
+            showToast(`Client ${newClient.name} (${newClient.id}) added!`, 'success');
+        }
+
+        // ==================== TRANSACTIONS & KYC ACTIONS ====================
+        function processTransaction(txId, decision) {
+            const tx = db.transactions.find(t => t.id === txId);
+            if (!tx || tx.status !== 'Pending') return;
+
+            const client = db.clients.find(c => c.id === tx.clientId);
+            if (decision === 'Approved' && client) {
+                if (tx.type === 'Deposit') {
+                    client.balance = Number(client.balance) + Number(tx.amount);
+                } else if (tx.type === 'Withdraw') {
+                    if (Number(client.balance) < Number(tx.amount)) {
+                        showToast('Insufficient client balance to approve withdrawal!', 'error');
+                        return;
+                    }
+                    client.balance = Number(client.balance) - Number(tx.amount);
+                }
+            }
+            tx.status = decision;
+            saveDB();
+            showToast(`Transaction ${tx.id} marked as ${decision}.`, decision === 'Approved' ? 'success' : 'info');
+        }
+
+        function openAddTxModal() {
+            const select = document.getElementById('tx-modal-client');
+            select.innerHTML = db.clients.map(c => `<option value="${c.id}">${c.name} (${c.id}) - Bal: $${c.balance.toFixed(2)}</option>`).join('');
+            openModal('modal-add-tx');
+        }
+
+        function submitManualTx(e) {
+            e.preventDefault();
+            const clientId = document.getElementById('tx-modal-client').value;
+            const type = document.getElementById('tx-modal-type').value;
+            const method = document.getElementById('tx-modal-method').value;
+            const amount = parseFloat(document.getElementById('tx-modal-amount').value);
+            const details = document.getElementById('tx-modal-ref').value.trim();
+
+            const client = db.clients.find(c => c.id === clientId);
+            if (!client || isNaN(amount) || amount <= 0) return;
+
+            if (type === 'Withdraw' && client.balance < amount) {
+                showToast('Client does not have enough balance!', 'error');
+                return;
+            }
+
+            if (type === 'Deposit') client.balance += amount;
+            if (type === 'Withdraw') client.balance -= amount;
+
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 16).replace('T', ' ');
+
+            db.transactions.unshift({
+                id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                clientId: client.id,
+                clientName: client.name,
+                type,
+                method,
+                details,
+                amount,
+                status: 'Approved',
+                date: dateStr
+            });
+
+            saveDB();
+            closeModal('modal-add-tx');
+            e.target.reset();
+            showToast(`${type} of $${amount.toFixed(2)} processed for ${client.name}!`, 'success');
+        }
+
+        function updateClientKYC(clientId, status) {
+            const client = db.clients.find(c => c.id === clientId);
+            if (!client) return;
+            client.kycStatus = status;
+            saveDB();
+            showToast(`KYC for ${client.name} updated to ${status}.`, status === 'Verified' ? 'success' : 'error');
+        }
+
+        // ==================== PROFILE, REFERRAL & CMS ====================
+        function populateProfileAndCmsForms() {
+            const currentAdmin = getCurrentAdmin() || db.admins[0];
+
+            document.getElementById('prof-name').value = currentAdmin.name;
+            document.getElementById('prof-email').value = currentAdmin.email;
+            document.getElementById('prof-phone').value = currentAdmin.phone;
+            document.getElementById('prof-password').value = currentAdmin.password;
+            document.getElementById('prof-ref-code').value = db.adminProfile.referralCode;
+            document.getElementById('prof-ref-link').value = `${window.location.origin}/register?ref=${db.adminProfile.referralCode}`;
+
+            const referredCount = db.clients.filter(c => c.referredBy === db.adminProfile.referralCode).length;
+            document.getElementById('ref-total-count').textContent = referredCount;
+
+            document.getElementById('cms-site-name').value = db.cmsSettings.siteName;
+            document.getElementById('cms-announcement').value = db.cmsSettings.announcement;
+            document.getElementById('cms-min-deposit').value = db.cmsSettings.minDeposit;
+            document.getElementById('cms-min-withdraw').value = db.cmsSettings.minWithdraw;
+            document.getElementById('cms-maintenance').checked = db.cmsSettings.maintenanceMode;
+            document.getElementById('cms-upi-id').value = db.cmsSettings.upiId;
+            document.getElementById('cms-bep20').value = db.cmsSettings.bep20Address;
+            document.getElementById('cms-trc20').value = db.cmsSettings.trc20Address;
+            document.getElementById('cms-usd-rate').value = db.cmsSettings.usdToInr;
+        }
+
+        function saveAdminProfile(e) {
+            e.preventDefault();
+            const currentAdmin = getCurrentAdmin() || db.admins[0];
+            currentAdmin.name = document.getElementById('prof-name').value.trim();
+            currentAdmin.email = document.getElementById('prof-email').value.trim();
+            currentAdmin.phone = document.getElementById('prof-phone').value.trim();
+            currentAdmin.password = document.getElementById('prof-password').value.trim();
+
+            if (currentAdmin.id === 'TW-ADM-01') {
+                db.adminProfile.name = currentAdmin.name;
+                db.adminProfile.email = currentAdmin.email;
+                db.adminProfile.phone = currentAdmin.phone;
+                db.adminProfile.password = currentAdmin.password;
+            }
+            sessionStorage.setItem(SESSION_KEY, currentAdmin.email);
+            saveDB();
+            showToast('Admin profile updated successfully!', 'success');
+        }
+
+        function updateReferralCode() {
+            const newCode = document.getElementById('prof-ref-code').value.trim().toUpperCase();
+            if (!newCode) return;
+            db.adminProfile.referralCode = newCode;
+            saveDB();
+            showToast(`Master Referral Code updated to ${newCode}!`, 'success');
+        }
+
+        function copyReferralCode() {
+            const code = db.adminProfile.referralCode;
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copied Referral Code: ${code}`, 'success');
+        }
+
+        function saveCmsSettings(e) {
+            e.preventDefault();
+            db.cmsSettings.siteName = document.getElementById('cms-site-name').value.trim();
+            db.cmsSettings.announcement = document.getElementById('cms-announcement').value.trim();
+            db.cmsSettings.minDeposit = parseFloat(document.getElementById('cms-min-deposit').value) || 10;
+            db.cmsSettings.minWithdraw = parseFloat(document.getElementById('cms-min-withdraw').value) || 20;
+            db.cmsSettings.maintenanceMode = document.getElementById('cms-maintenance').checked;
+            db.cmsSettings.upiId = document.getElementById('cms-upi-id').value.trim();
+            db.cmsSettings.bep20Address = document.getElementById('cms-bep20').value.trim();
+            db.cmsSettings.trc20Address = document.getElementById('cms-trc20').value.trim();
+            db.cmsSettings.usdToInr = parseFloat(document.getElementById('cms-usd-rate').value) || 86.5;
+
+            saveDB();
+            showToast('CMS & Payment Gateway settings saved!', 'success');
+        }
+
+        function resetDemoDatabase() {
+            db = JSON.parse(JSON.stringify(defaultDatabase));
+            saveDB();
+            showToast('Demo database reset to Trade World default values.', 'info');
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            initSupabaseConnection(false);
+        });
+    </script>
+</body>
+</html>
