@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRADE WORLD — Client Terminal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#0b0e14',
+                            panel: '#121722',
+                            card: '#181f2e',
+                            border: '#232c3d',
+                            gold: '#f59e0b',
+                            emerald: '#10b981',
+                            crimson: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0e14;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #283347;
+            border-radius: 4px;
+        }
+        .glass-card {
+            background: rgba(18, 23, 34, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .colorful-logo-ring {
+            background: conic-gradient(from 120deg, #f59e0b, #10b981, #06b6d4, #ec4899, #f59e0b);
+            padding: 2.5px;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .live-dot {
+            animation: pulseGlow 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500 selection:text-black">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Simulated Email Inbox Banner (For Forgot Password OTP) -->
+    <div id="email-otp-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[94%] bg-slate-900 border-2 border-amber-500 rounded-2xl p-4 shadow-2xl shadow-amber-500/20">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded">Email Received</span>
+                        <span class="text-[11px] text-slate-400">Just now</span>
+                    </div>
+                    <p class="text-xs text-slate-200 mt-1">TRADE WORLD Security OTP: <strong id="simulated-otp-code" class="font-mono text-base text-amber-400 tracking-widest select-all">123456</strong></p>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('email-otp-banner').classList.add('hidden')" class="text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 1. AUTHENTICATION SCREEN ==================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#07090d] via-[#0b0e14] to-cyan-950/20">
+        <div class="w-full max-w-md glass-card rounded-2xl p-6 sm:p-8 shadow-2xl border border-slate-800/90">
+
+            <!-- Brand Header -->
+            <div class="text-center mb-6">
+                <div class="colorful-logo-ring w-16 h-16 mx-auto rounded-2xl shadow-lg shadow-cyan-500/20 mb-3">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center relative overflow-hidden">
+                        <span class="absolute inset-0 bg-gradient-to-tr from-amber-500/20 via-emerald-500/15 to-cyan-500/25"></span>
+                        <i class="fa-solid fa-globe text-2xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent relative z-10"></i>
+                    </div>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-300 bg-clip-text text-transparent">
+                    TRADE WORLD
+                </h1>
+                <p class="text-[11px] font-bold tracking-widest text-cyan-400 uppercase mt-0.5">FOREX • FIXED TIME • METALS • INDIA</p>
+            </div>
+
+            <!-- Auth Mode Tabs (Login / Register) -->
+            <div id="auth-tabs" class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-5">
+                <button type="button" id="tab-btn-login" onclick="switchAuthView('login')" class="py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-emerald-400 text-slate-950 transition cursor-pointer">
+                    Client Login
+                </button>
+                <button type="button" id="tab-btn-register" onclick="switchAuthView('register')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- A. LOGIN FORM -->
+            <div id="view-login" class="space-y-4">
+                <form onsubmit="handleClientLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-cyan-400 text-xs"></i>
+                            <input type="email" id="login-email" required placeholder="Enter registered email"
+                                class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-medium text-slate-300">Password</label>
+                            <button type="button" onclick="switchAuthView('forgot')" class="text-[11px] text-amber-400 hover:underline cursor-pointer">
+                                Forgot Password?
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-amber-400 text-xs"></i>
+                            <input type="password" id="login-pass" required placeholder="Enter password"
+                                class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-emerald-400 to-cyan-400 hover:opacity-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login to TRADE WORLD
+                    </button>
+                </form>
+
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                    <button type="button" onclick="openSupabaseModal()" class="text-emerald-400 hover:underline font-semibold cursor-pointer">
+                        <i class="fa-solid fa-database mr-1"></i>Supabase Config
+                    </button>
+                    <button type="button" onclick="openCustomerHelpModal()" class="text-cyan-400 hover:underline font-semibold cursor-pointer">
+                        <i class="fa-solid fa-headset mr-1"></i>Customer Help
+                    </button>
+                </div>
+            </div>
+
+            <!-- B. REGISTRATION FORM -->
+            <form id="view-register" onsubmit="handleClientRegister(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Full Legal Name (As per KYC)</label>
+                    <input type="text" id="reg-name" required placeholder="Enter your full name" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-400">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="you@email.com" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Phone Number</label>
+                        <input type="text" id="reg-phone" required placeholder="+91 9876543210" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-400">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Trading Currency</label>
+                        <select id="reg-currency" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-400">
+                            <option value="USD">USD ($) — US Dollar</option>
+                            <option value="INR">INR (₹) — Indian Rupee</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Referral Code</label>
+                        <input type="text" id="reg-ref" placeholder="Optional" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono uppercase text-amber-400 focus:border-cyan-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Create Password</label>
+                    <input type="password" id="reg-pass" required placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-400">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-400 hover:opacity-95 text-slate-950 font-bold text-sm transition cursor-pointer">
+                    <i class="fa-solid fa-user-plus mr-1.5"></i> Open TRADE WORLD Account
+                </button>
+            </form>
+
+            <!-- C. FORGOT PASSWORD WITH EMAIL OTP -->
+            <div id="view-forgot" class="hidden space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-envelope-circle-check text-amber-400 mr-1.5"></i>Email Password Recovery</h3>
+                    <button type="button" onclick="switchAuthView('login')" class="text-xs text-slate-400 hover:text-white cursor-pointer">
+                        <i class="fa-solid fa-arrow-left mr-1"></i>Back
+                    </button>
+                </div>
+
+                <!-- Step 1: Enter Email -->
+                <div id="fp-step-1" class="space-y-3">
+                    <p class="text-xs text-slate-400">Enter your registered email address. We will send a 6-digit verification OTP to reset your password.</p>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Registered Email</label>
+                        <input type="email" id="fp-email" placeholder="Enter your registered email" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                    </div>
+                    <button type="button" onclick="sendPasswordResetOTP()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> Send OTP to Email
+                    </button>
+                </div>
+
+                <!-- Step 2: Verify OTP & New Password -->
+                <form id="fp-step-2" onsubmit="verifyAndResetPassword(event)" class="hidden space-y-3">
+                    <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300">
+                        OTP sent to <strong id="fp-target-email"></strong>. Check the email notification banner above!
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Enter 6-Digit Email OTP</label>
+                        <input type="text" id="fp-otp-input" maxlength="6" required placeholder="000000" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-center font-mono text-base tracking-widest text-amber-400 focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">New Password</label>
+                        <input type="password" id="fp-new-pass" required placeholder="Enter new password" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:border-amber-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                        Verify OTP & Update Password
+                    </button>
+                    <div class="text-center pt-1">
+                        <a id="fp-mailto-link" href="mailto:support@tradeworld.com" class="text-[11px] text-slate-400 hover:text-amber-400 underline">
+                            Need manual help? Email Support Team
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN CLIENT TRADING TERMINAL ==================== -->
+    <div id="client-app" class="hidden min-h-screen flex flex-col">
+
+        <!-- Announcement Ticker Bar + Live Clock & Supabase Status -->
+        <div class="bg-gradient-to-r from-amber-500/15 via-cyan-950/30 to-emerald-500/15 border-b border-cyan-500/20 px-4 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 overflow-hidden">
+                <span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-[9px] uppercase shrink-0">LIVE</span>
+                <p id="cms-banner-text" class="text-cyan-100/90 truncate">Welcome to TRADE WORLD! Instant UPI & USDT Deposits & Withdrawals 24/7.</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <button type="button" onclick="openSupabaseModal()" class="flex items-center gap-1.5 font-mono text-[10px] px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 hover:border-emerald-500/40 cursor-pointer">
+                    <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="supabase-status-label" class="text-slate-300">Supabase Local</span>
+                </button>
+                <span id="live-ist-clock" class="hidden sm:inline font-mono text-[10px] text-emerald-300 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">IST: --:--:--</span>
+                <button type="button" onclick="manualSyncFromAdmin()" title="Sync latest Admin & Supabase updates" class="text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-arrows-rotate"></i> <span class="hidden sm:inline">Sync</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Top Navigation Header -->
+        <header class="bg-[#121722] border-b border-[#232c3d] px-3 sm:px-6 py-2.5 sticky top-0 z-30">
+            <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+
+                <!-- Brand & Main Nav -->
+                <div class="flex items-center gap-4 lg:gap-6">
+                    <div class="flex items-center gap-2.5">
+                        <div class="colorful-logo-ring w-10 h-10 rounded-xl shadow-md shadow-cyan-500/20">
+                            <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                                <i class="fa-solid fa-chart-candlestick text-base bg-gradient-to-tr from-amber-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="text-sm sm:text-base font-extrabold bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-300 bg-clip-text text-transparent leading-none">
+                                TRADE WORLD
+                            </h1>
+                            <span class="text-[10px] font-semibold text-cyan-400 tracking-wider">TRADING TERMINAL</span>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Nav Tabs -->
+                    <nav class="hidden md:flex items-center gap-1 bg-[#0b0e14] p-1 rounded-xl border border-[#232c3d]">
+                        <button type="button" onclick="switchMainTab('trade')" data-nav="trade" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+                            <i class="fa-solid fa-chart-line mr-1.5"></i>Trade Terminal
+                        </button>
+                        <button type="button" onclick="switchMainTab('wallet')" data-nav="wallet" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                            <i class="fa-solid fa-wallet mr-1.5"></i>Deposit & Withdraw
+                        </button>
+                        <button type="button" onclick="switchMainTab('kyc')" data-nav="kyc" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-id-card"></i>
+                            <span>KYC (Withdraw)</span>
+                            <span id="nav-kyc-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </button>
+                        <button type="button" onclick="switchMainTab('history')" data-nav="history" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>History & Profile
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Right Controls: Supabase Button, Currency Switcher, Notification Bell, Customer Help, Balance & Logout -->
+                <div class="flex items-center gap-2 sm:gap-2.5 relative">
+
+                    <!-- Supabase Config Modal Trigger -->
+                    <button type="button" onclick="openSupabaseModal()" title="Supabase Database Connection" class="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer">
+                        <i class="fa-solid fa-database"></i>
+                        <span class="hidden xl:inline">Supabase</span>
+                    </button>
+
+                    <!-- USD / INR Currency Toggle -->
+                    <div class="flex items-center bg-[#0b0e14] p-1 rounded-xl border border-[#232c3d]" title="Switch Display & Trading Currency">
+                        <button type="button" id="curr-btn-USD" onclick="setDisplayCurrency('USD')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition cursor-pointer">
+                            $ USD
+                        </button>
+                        <button type="button" id="curr-btn-INR" onclick="setDisplayCurrency('INR')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition cursor-pointer">
+                            ₹ INR
+                        </button>
+                    </div>
+
+                    <!-- Notification Alert Bell + Sound Toggle -->
+                    <div class="relative">
+                        <button type="button" onclick="toggleNotificationsDrawer()" title="Notification Alerts" class="relative p-2 rounded-xl bg-[#0b0e14] hover:bg-slate-800 text-amber-400 border border-[#232c3d] transition cursor-pointer">
+                            <i class="fa-solid fa-bell text-xs sm:text-sm"></i>
+                            <span id="notif-badge-count" class="hidden -top-1 -right-1 absolute min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+                        </button>
+
+                        <!-- Notifications Alert Popover -->
+                        <div id="notifications-drawer" class="hidden fixed sm:absolute right-2 sm:right-0 top-16 sm:top-12 w-80 sm:w-96 bg-[#121722] border border-amber-500/40 rounded-2xl shadow-2xl z-50 p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-[#232c3d] pb-2">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-bell text-amber-400 text-xs"></i>
+                                    <h4 class="text-xs font-bold text-white">Notification Alerts</h4>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="toggleSoundAlert()" id="sound-toggle-btn" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer">
+                                        <i class="fa-solid fa-volume-high mr-1"></i>Sound ON
+                                    </button>
+                                    <button type="button" onclick="clearNotifications()" class="text-[10px] text-slate-400 hover:text-rose-400 cursor-pointer">Clear</button>
+                                </div>
+                            </div>
+                            <div id="notifications-list" class="max-h-64 overflow-y-auto space-y-2 text-xs">
+                                <p class="text-slate-500 text-center py-4">No alerts yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Help Button -->
+                    <button type="button" onclick="openCustomerHelpModal()" title="Customer Help & Support" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer">
+                        <i class="fa-solid fa-headset"></i>
+                        <span class="hidden lg:inline">Customer Help</span>
+                    </button>
+
+                    <!-- Live Wallet Balance Box -->
+                    <div class="bg-[#0b0e14] border border-[#232c3d] px-3 py-1.5 rounded-xl text-right">
+                        <div class="text-[10px] text-slate-400 flex items-center justify-end gap-1">
+                            <span>Live Equity</span>
+                            <span id="header-kyc-badge" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400">KYC OK</span>
+                        </div>
+                        <div id="header-balance" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400">$0.00</div>
+                    </div>
+
+                    <!-- Quick Deposit Button -->
+                    <button type="button" onclick="switchMainTab('wallet')" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Deposit
+                    </button>
+
+                    <!-- Logout -->
+                    <button type="button" onclick="handleClientLogout()" title="Logout" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Nav Bar -->
+            <div class="flex md:hidden items-center justify-between gap-1 mt-2.5 pt-2 border-t border-[#232c3d]">
+                <button type="button" onclick="switchMainTab('trade')" data-nav="trade" class="main-nav-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 text-center">
+                    <i class="fa-solid fa-chart-line block mb-0.5"></i>Trade
+                </button>
+                <button type="button" onclick="switchMainTab('wallet')" data-nav="wallet" class="main-nav-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 text-center">
+                    <i class="fa-solid fa-wallet block mb-0.5"></i>Wallet
+                </button>
+                <button type="button" onclick="switchMainTab('kyc')" data-nav="kyc" class="main-nav-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 text-center">
+                    <i class="fa-solid fa-id-card block mb-0.5"></i>KYC
+                </button>
+                <button type="button" onclick="switchMainTab('history')" data-nav="history" class="main-nav-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 text-center">
+                    <i class="fa-solid fa-user block mb-0.5"></i>Account
+                </button>
+            </div>
+        </header>
+
+        <!-- Maintenance Mode Overlay -->
+        <div id="maintenance-banner" class="hidden bg-rose-950/90 border-b border-rose-500/40 px-4 py-3 text-center text-xs text-rose-200 font-medium">
+            <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1.5"></i>
+            System Maintenance Notice from Admin: Some order executions may experience brief delays.
+        </div>
+
+        <!-- ==================== VIEW 1: MULTI-ASSET TRADING TERMINAL ==================== -->
+        <main id="view-trade" class="main-view flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 space-y-4">
+
+            <!-- Market Category Selector Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#121722] border border-[#232c3d] p-2.5 rounded-2xl">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="selectMarketCategory('FOREX')" id="cat-FOREX" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+                        <i class="fa-solid fa-dollar-sign mr-1"></i> Forex
+                    </button>
+                    <button type="button" onclick="selectMarketCategory('FTT')" id="cat-FTT" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0b0e14] text-slate-300 hover:text-white border border-[#232c3d] transition cursor-pointer">
+                        <i class="fa-solid fa-stopwatch mr-1 text-amber-400"></i> Fixed Time (85%)
+                    </button>
+                    <button type="button" onclick="selectMarketCategory('METALS')" id="cat-METALS" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0b0e14] text-slate-300 hover:text-white border border-[#232c3d] transition cursor-pointer">
+                        <i class="fa-solid fa-coins mr-1 text-yellow-400"></i> Metals (Gold/Silver)
+                    </button>
+                    <button type="button" onclick="selectMarketCategory('INDIAN')" id="cat-INDIAN" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0b0e14] text-slate-300 hover:text-white border border-[#232c3d] transition cursor-pointer">
+                        <i class="fa-solid fa-indian-rupee-sign mr-1 text-emerald-400"></i> Indian Market (NSE)
+                    </button>
+                </div>
+
+                <!-- Active Asset Pair Pills -->
+                <div id="asset-pills-container" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"></div>
+            </div>
+
+            <!-- Main Chart + Order Execution Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+                <!-- LEFT/CENTER: Interactive Candlestick Chart -->
+                <div class="lg:col-span-8 bg-[#121722] border border-[#232c3d] rounded-2xl p-4 flex flex-col justify-between">
+
+                    <!-- Chart Top Info Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-[#232c3d]">
+                        <div class="flex items-center gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 id="chart-asset-symbol" class="text-base sm:text-lg font-extrabold text-white font-mono">EUR/USD</h2>
+                                    <span id="chart-asset-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">FOREX</span>
+                                </div>
+                                <p id="chart-asset-name" class="text-[11px] text-slate-400">Euro vs US Dollar • Real-Time Feed</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="text-right">
+                                <div id="chart-live-price" class="text-lg sm:text-xl font-mono font-extrabold text-emerald-400">1.08450</div>
+                                <div id="chart-price-change" class="text-[11px] font-mono text-emerald-400">+0.24% (Live)</div>
+                            </div>
+                            <!-- Timeframes -->
+                            <div class="hidden sm:flex items-center bg-[#0b0e14] p-1 rounded-xl border border-[#232c3d] text-[11px] font-mono">
+                                <button type="button" onclick="setTimeframe('1m')" class="tf-btn px-2 py-1 rounded-lg bg-slate-800 text-amber-400 font-bold">1m</button>
+                                <button type="button" onclick="setTimeframe('5m')" class="tf-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white">5m</button>
+                                <button type="button" onclick="setTimeframe('15m')" class="tf-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white">15m</button>
+                                <button type="button" onclick="setTimeframe('1H')" class="tf-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white">1H</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Canvas Container -->
+                    <div id="chart-wrapper" class="relative w-full h-[300px] sm:h-[370px] bg-[#0b0e14] rounded-xl border border-[#232c3d] overflow-hidden">
+                        <canvas id="trading-canvas" class="w-full h-full block"></canvas>
+                        <div class="absolute top-3 left-3 pointer-events-none flex items-center gap-2 bg-slate-950/75 px-2.5 py-1 rounded-lg border border-slate-800 text-[10px] text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                            <span>TRADE WORLD LIQUIDITY FEED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Order Execution Panel -->
+                <div class="lg:col-span-4 bg-[#121722] border border-[#232c3d] rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                    <div>
+                        <!-- Trade Mode Switcher -->
+                        <div class="grid grid-cols-2 bg-[#0b0e14] p-1 rounded-xl border border-[#232c3d] mb-4">
+                            <button type="button" id="mode-btn-CFD" onclick="setTradeMode('CFD')" class="py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+                                Standard Trade
+                            </button>
+                            <button type="button" id="mode-btn-FTT" onclick="setTradeMode('FTT')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                                Fixed Time (FTT)
+                            </button>
+                        </div>
+
+                        <!-- Investment / Stake Amount -->
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="text-slate-400">Trade Amount (<span class="curr-label">USD</span>)</span>
+                                    <span class="text-slate-400">Avail: <strong id="order-avail-bal" class="text-white font-mono">$0.00</strong></span>
+                                </div>
+                                <div class="relative">
+                                    <span id="order-curr-symbol" class="absolute left-3.5 top-2.5 text-amber-400 font-bold text-sm">$</span>
+                                    <input type="number" id="trade-amount-input" value="50" min="1" step="1" oninput="updateOrderPreview()"
+                                        class="w-full pl-8 pr-4 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-sm font-bold text-white focus:outline-none focus:border-amber-500">
+                                </div>
+                                <!-- Quick Amount Chips -->
+                                <div class="grid grid-cols-4 gap-1.5 mt-2">
+                                    <button type="button" onclick="setQuickStake(10)" class="py-1 rounded-lg bg-[#0b0e14] hover:bg-slate-800 border border-[#232c3d] text-[11px] font-mono text-slate-300 cursor-pointer">+10</button>
+                                    <button type="button" onclick="setQuickStake(50)" class="py-1 rounded-lg bg-[#0b0e14] hover:bg-slate-800 border border-[#232c3d] text-[11px] font-mono text-slate-300 cursor-pointer">+50</button>
+                                    <button type="button" onclick="setQuickStake(100)" class="py-1 rounded-lg bg-[#0b0e14] hover:bg-slate-800 border border-[#232c3d] text-[11px] font-mono text-slate-300 cursor-pointer">+100</button>
+                                    <button type="button" onclick="setQuickStake(500)" class="py-1 rounded-lg bg-[#0b0e14] hover:bg-slate-800 border border-[#232c3d] text-[11px] font-mono text-slate-300 cursor-pointer">+500</button>
+                                </div>
+                            </div>
+
+                            <!-- CFD Options -->
+                            <div id="cfd-controls" class="space-y-3 pt-1">
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] text-slate-400 mb-1">Leverage</label>
+                                        <select id="cfd-leverage" class="w-full px-3 py-2 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs font-mono text-white">
+                                            <option value="10">1:10x</option>
+                                            <option value="50">1:50x</option>
+                                            <option value="100" selected>1:100x</option>
+                                            <option value="200">1:200x</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-400 mb-1">Est. Lot Size</label>
+                                        <div id="cfd-lot-display" class="px-3 py-2 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs font-mono text-amber-400">0.05 Lots</div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] text-slate-400 mb-1">Stop Loss (Optional)</label>
+                                        <input type="number" step="any" id="cfd-sl" placeholder="Auto" class="w-full px-3 py-2 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs font-mono text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-400 mb-1">Take Profit (Optional)</label>
+                                        <input type="number" step="any" id="cfd-tp" placeholder="Auto" class="w-full px-3 py-2 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs font-mono text-white">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fixed Time Trade (FTT) Options -->
+                            <div id="ftt-controls" class="hidden space-y-3 pt-1">
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Expiration Duration</label>
+                                    <div class="grid grid-cols-4 gap-1.5">
+                                        <button type="button" onclick="setFttDuration(15)" data-dur="15" class="dur-btn py-2 rounded-xl bg-amber-500 text-slate-950 font-mono text-xs font-bold cursor-pointer">15s</button>
+                                        <button type="button" onclick="setFttDuration(30)" data-dur="30" class="dur-btn py-2 rounded-xl bg-[#0b0e14] border border-[#232c3d] text-slate-300 font-mono text-xs cursor-pointer">30s</button>
+                                        <button type="button" onclick="setFttDuration(60)" data-dur="60" class="dur-btn py-2 rounded-xl bg-[#0b0e14] border border-[#232c3d] text-slate-300 font-mono text-xs cursor-pointer">1m</button>
+                                        <button type="button" onclick="setFttDuration(180)" data-dur="180" class="dur-btn py-2 rounded-xl bg-[#0b0e14] border border-[#232c3d] text-slate-300 font-mono text-xs cursor-pointer">3m</button>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-300">Fixed Payout (85%)</p>
+                                        <p class="text-[10px] text-emerald-400">Instant Auto-Settlement</p>
+                                    </div>
+                                    <div id="ftt-payout-preview" class="text-base font-mono font-extrabold text-emerald-400">$92.50</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buy / Higher & Sell / Lower Execution Buttons -->
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <button type="button" onclick="placeOrder('BUY')" class="py-3.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-[0.98] flex flex-col items-center cursor-pointer">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up"></i> <span id="btn-buy-label">BUY / LONG</span></span>
+                            <span id="btn-buy-price" class="text-[10px] font-mono opacity-80 mt-0.5">1.08450</span>
+                        </button>
+                        <button type="button" onclick="placeOrder('SELL')" class="py-3.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/20 transition transform active:scale-[0.98] flex flex-col items-center cursor-pointer">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-down"></i> <span id="btn-sell-label">SELL / SHORT</span></span>
+                            <span id="btn-sell-price" class="text-[10px] font-mono opacity-90 mt-0.5">1.08448</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Section: Active Positions & Closed Trade History -->
+            <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#232c3d] pb-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="switchPositionsTab('open')" id="pos-tab-open" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">
+                            Active Positions (<span id="open-pos-count">0</span>)
+                        </button>
+                        <button type="button" onclick="switchPositionsTab('closed')" id="pos-tab-closed" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">
+                            Closed Trades (<span id="closed-pos-count">0</span>)
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="closeAllCfdPositions()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-semibold cursor-pointer">
+                            <i class="fa-solid fa-xmark mr-1"></i>Close All CFD
+                        </button>
+                        <div class="text-xs text-slate-400">
+                            Floating P&L: <strong id="total-floating-pnl" class="font-mono text-white">$0.00</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Open Positions Table -->
+                <div id="open-positions-wrapper" class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[11px] uppercase text-slate-400 border-b border-[#232c3d]">
+                                <th class="py-2.5 px-3">Asset & Mode</th>
+                                <th class="py-2.5 px-3">Direction</th>
+                                <th class="py-2.5 px-3">Stake</th>
+                                <th class="py-2.5 px-3">Entry Price</th>
+                                <th class="py-2.5 px-3">Current / Timer</th>
+                                <th class="py-2.5 px-3">Live P&L</th>
+                                <th class="py-2.5 px-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="open-positions-body" class="divide-y divide-[#232c3d]/60 text-xs"></tbody>
+                    </table>
+                </div>
+
+                <!-- Closed Trades Table -->
+                <div id="closed-positions-wrapper" class="hidden overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[11px] uppercase text-slate-400 border-b border-[#232c3d]">
+                                <th class="py-2.5 px-3">Asset</th>
+                                <th class="py-2.5 px-3">Mode</th>
+                                <th class="py-2.5 px-3">Direction</th>
+                                <th class="py-2.5 px-3">Stake</th>
+                                <th class="py-2.5 px-3">Result</th>
+                                <th class="py-2.5 px-3 text-right">Profit / Loss</th>
+                            </tr>
+                        </thead>
+                        <tbody id="closed-positions-body" class="divide-y divide-[#232c3d]/60 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== VIEW 2: DEPOSIT & WITHDRAW ==================== -->
+        <section id="view-wallet" class="main-view hidden flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+            <div class="bg-gradient-to-r from-[#121722] via-[#182030] to-[#121722] border border-[#232c3d] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs text-slate-400">Available Trading Balance</span>
+                    <div class="flex items-baseline gap-3 mt-1">
+                        <h2 id="wallet-main-bal" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-400">$0.00</h2>
+                        <span id="wallet-secondary-bal" class="text-xs font-mono text-slate-400">≈ ₹0.00 INR</span>
+                    </div>
+                </div>
+                <div id="wallet-kyc-status-pill" class="flex items-center gap-2 text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-3.5 py-2 rounded-xl self-start sm:self-center">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Deposits Open • KYC Required for Withdraw</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- DEPOSIT CARD -->
+                <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-[#232c3d] pb-3">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-down-to-bracket text-emerald-400"></i> Deposit Funds
+                        </h3>
+                        <span class="text-[11px] text-emerald-400 font-semibold">No KYC Needed to Deposit</span>
+                    </div>
+
+                    <form onsubmit="submitClientDeposit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Select Payment Method</label>
+                            <select id="dep-method" onchange="updateDepositPaymentDetails()" class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs text-white focus:border-amber-500">
+                                <option value="UPI">UPI Instant Transfer (GPay / PhonePe / Paytm)</option>
+                                <option value="Crypto (USDT BEP20)">Crypto — USDT (BEP20 / BSC Network)</option>
+                                <option value="Crypto (USDT TRC20)">Crypto — USDT (TRC20 / TRON Network)</option>
+                            </select>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-amber-500/30 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span id="dep-gateway-title" class="text-[11px] font-bold text-amber-400 uppercase">Official UPI ID</span>
+                                <button type="button" onclick="copyDepositAddress()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-white cursor-pointer">
+                                    <i class="fa-regular fa-copy mr-1"></i> Copy
+                                </button>
+                            </div>
+                            <p id="dep-gateway-address" class="text-xs font-mono text-white break-all select-all">tradeworld@ybl</p>
+                            <p id="dep-gateway-note" class="text-[10px] text-slate-400">Pay exact amount in INR and enter your 12-digit UTR number below.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Deposit Amount (USD $)</label>
+                            <input type="number" step="0.01" min="1" id="dep-amount" required placeholder="100.00" oninput="updateInrEquivalent()"
+                                class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-sm text-white focus:border-amber-500">
+                            <p id="dep-inr-hint" class="text-[11px] text-emerald-400 mt-1 font-mono">Payable in INR: ₹0.00</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">UTR Reference / Crypto TX Hash</label>
+                            <input type="text" id="dep-ref" required placeholder="e.g. UTR 432918273645 or 0x..."
+                                class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-xs text-white focus:border-amber-500">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Deposit Request
+                        </button>
+                    </form>
+                </div>
+
+                <!-- WITHDRAW CARD -->
+                <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-5 sm:p-6 space-y-4 relative">
+                    <div class="flex items-center justify-between border-b border-[#232c3d] pb-3">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-up-from-bracket text-amber-400"></i> Withdraw Funds
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Min: <strong id="min-with-label" class="text-white">$20</strong></span>
+                    </div>
+
+                    <div id="withdraw-kyc-gate" class="hidden p-4 rounded-xl bg-rose-500/10 border border-rose-500/40 space-y-2.5">
+                        <div class="flex items-center gap-2 text-rose-300 text-xs font-bold">
+                            <i class="fa-solid fa-shield-halved text-rose-400"></i>
+                            <span>KYC Verification Required for Withdrawal Only</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            You can deposit and trade freely, but <strong>Withdrawals</strong> require KYC verification (<strong id="withdraw-kyc-status-text" class="text-amber-400">Pending</strong>).
+                        </p>
+                        <button type="button" onclick="switchMainTab('kyc')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">
+                            <i class="fa-solid fa-id-card mr-1"></i> Verify KYC for Withdraw
+                        </button>
+                    </div>
+
+                    <form id="withdraw-form" onsubmit="submitClientWithdraw(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Withdrawal Method</label>
+                            <select id="with-method" onchange="updateWithdrawPlaceholder()" class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs text-white focus:border-amber-500">
+                                <option value="UPI">UPI Bank Transfer (INR)</option>
+                                <option value="Crypto (USDT BEP20)">Crypto — USDT (BEP20 Wallet)</option>
+                                <option value="Crypto (USDT TRC20)">Crypto — USDT (TRC20 Wallet)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Withdraw Amount (USD $)</label>
+                            <input type="number" step="0.01" min="1" id="with-amount" required placeholder="50.00"
+                                class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-sm text-white focus:border-amber-500">
+                        </div>
+
+                        <div>
+                            <label id="with-dest-label" class="block text-xs text-slate-300 mb-1">Your Receiving UPI ID</label>
+                            <input type="text" id="with-dest" required placeholder="yourname@okicici"
+                                class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-xs text-white focus:border-amber-500">
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-[#0b0e14] border border-[#232c3d] text-[11px] text-slate-400 space-y-1">
+                            <p><i class="fa-solid fa-clock text-amber-400 mr-1.5"></i>Withdrawals are processed within 15–60 minutes after Admin approval.</p>
+                        </div>
+
+                        <button type="submit" id="withdraw-submit-btn" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                            <i class="fa-solid fa-money-bill-transfer mr-1.5"></i> Request Withdrawal
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: KYC VERIFICATION CENTER ==================== -->
+        <section id="view-kyc" class="main-view hidden flex-1 max-w-3xl w-full mx-auto p-4 sm:p-6">
+            <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#232c3d] pb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">KYC Verification (For Withdrawals)</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Deposits & trading work without KYC; KYC verification is required only when withdrawing funds.</p>
+                    </div>
+                    <div id="kyc-page-status-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 self-start">
+                        Status: Pending
+                    </div>
+                </div>
+
+                <div id="kyc-verified-box" class="hidden p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2">
+                    <i class="fa-solid fa-circle-check text-4xl text-emerald-400"></i>
+                    <h3 class="text-base font-bold text-white">Your KYC is Verified for Withdrawals!</h3>
+                    <p class="text-xs text-slate-300">Document on file: <strong id="kyc-onfile-doc" class="text-emerald-300 font-mono"></strong></p>
+                    <button type="button" onclick="switchMainTab('wallet')" class="mt-2 px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">
+                        Go to Withdraw Funds
+                    </button>
+                </div>
+
+                <form id="kyc-submit-form" onsubmit="submitClientKYC(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Document Type</label>
+                            <select id="kyc-doc-type" class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs text-white focus:border-amber-500">
+                                <option value="Aadhaar & PAN">Aadhaar Card + PAN Card</option>
+                                <option value="Aadhaar Card">Aadhaar Card</option>
+                                <option value="PAN Card">PAN Card</option>
+                                <option value="Passport">International Passport</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Document ID Number</label>
+                            <input type="text" id="kyc-doc-num" required placeholder="Enter Document Reference ID"
+                                class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-xs text-white focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-[#0b0e14] border border-dashed border-slate-700 text-center">
+                            <i class="fa-solid fa-id-card text-2xl text-amber-400 mb-2"></i>
+                            <p class="text-xs font-semibold text-white">Front Side ID Photo</p>
+                            <input type="file" accept="image/*" class="mt-2 text-[11px] text-slate-400 w-full">
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#0b0e14] border border-dashed border-slate-700 text-center">
+                            <i class="fa-solid fa-address-card text-2xl text-emerald-400 mb-2"></i>
+                            <p class="text-xs font-semibold text-white">Back Side / Selfie with ID</p>
+                            <input type="file" accept="image/*" class="mt-2 text-[11px] text-slate-400 w-full">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+                        <i class="fa-solid fa-shield-check mr-1.5"></i> Submit KYC Documents for Withdrawal
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: TRANSACTION HISTORY & PROFILE ==================== -->
+        <section id="view-history" class="main-view hidden flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-5 space-y-2">
+                    <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-user-circle text-amber-400 mr-1.5"></i>Trader Profile</h3>
+                    <div class="text-xs space-y-1.5 pt-1">
+                        <p class="text-slate-400">Client ID: <strong id="prof-id" class="font-mono text-amber-400">-</strong></p>
+                        <p class="text-slate-400">Full Name: <strong id="prof-name" class="text-white">-</strong></p>
+                        <p class="text-slate-400">Email: <strong id="prof-email" class="text-white">-</strong></p>
+                        <p class="text-slate-400">Phone: <strong id="prof-phone" class="text-white">-</strong></p>
+                    </div>
+                </div>
+                <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-gift text-emerald-400 mr-1.5"></i>Partner Referral Program</h3>
+                        <p class="text-xs text-slate-400 mt-1">Invite friends to TRADE WORLD using your referral code.</p>
+                    </div>
+                    <div class="mt-3 p-3 rounded-xl bg-[#0b0e14] border border-[#232c3d] flex items-center justify-between">
+                        <span id="prof-my-ref" class="font-mono font-bold text-amber-400 text-sm">TRADE2026</span>
+                        <button type="button" onclick="copyClientRef()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white cursor-pointer">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#121722] border border-[#232c3d] rounded-2xl p-5">
+                <h3 class="text-sm font-bold text-white mb-4">Deposit & Withdrawal History</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[11px] uppercase text-slate-400 border-b border-[#232c3d]">
+                                <th class="py-2.5 px-3">TX ID & Date</th>
+                                <th class="py-2.5 px-3">Type</th>
+                                <th class="py-2.5 px-3">Method & Reference</th>
+                                <th class="py-2.5 px-3">Amount</th>
+                                <th class="py-2.5 px-3 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="client-tx-history-body" class="divide-y divide-[#232c3d]/60 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ==================== SUPABASE CONFIG MODAL ==================== -->
+    <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-[#121722] border border-emerald-500/35 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-[#232c3d] pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-database text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">TRADE WORLD — Supabase Connect</h3>
+                        <p class="text-[11px] text-emerald-400">Syncs with public.trade_world_state (id = 'main')</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSupabaseModal()" class="text-slate-400 hover:text-white p-1.5 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveSupabaseModalConfig(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Supabase Project URL</label>
+                    <input type="url" id="sb-url-input" required placeholder="https://epokzmzlbptxfgzpjudv.supabase.co"
+                        class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-xs text-white focus:border-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Supabase Anon Key (eyJ...)</label>
+                    <input type="password" id="sb-key-input" required placeholder="Paste Supabase anon public key"
+                        class="w-full px-3.5 py-2.5 bg-[#0b0e14] border border-[#232c3d] rounded-xl font-mono text-xs text-white focus:border-emerald-400">
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="pullFromSupabaseNow()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-cyan-500/30 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Pull Cloud State
+                    </button>
+                    <button type="button" onclick="pushToSupabaseNow()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-amber-500/30 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push Local State
+                    </button>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+                    <i class="fa-solid fa-plug mr-1.5"></i> Save & Connect Supabase
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOMER HELP MODAL ==================== -->
+    <div id="customer-help-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-[#121722] border border-cyan-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-[#232c3d] pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                        <i class="fa-solid fa-headset text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Customer Help & Support</h3>
+                        <p class="text-[11px] text-cyan-400">TRADE WORLD 24/7 Client Desk</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCustomerHelpModal()" class="text-slate-400 hover:text-white p-1.5 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a id="help-email-direct" href="mailto:support@tradeworld.com?subject=TRADE%20WORLD%20Customer%20Help" class="p-3 rounded-xl bg-[#0b0e14] hover:border-cyan-400/50 border border-[#232c3d] flex items-center gap-3 transition">
+                    <i class="fa-solid fa-envelope text-amber-400 text-lg"></i>
+                    <div>
+                        <div class="text-xs font-bold text-white">Email Support</div>
+                        <div id="help-admin-email" class="text-[11px] text-slate-400 font-mono">support@tradeworld.com</div>
+                    </div>
+                </a>
+                <div class="p-3 rounded-xl bg-[#0b0e14] border border-[#232c3d] flex items-center gap-3">
+                    <i class="fa-solid fa-shield-check text-emerald-400 text-lg"></i>
+                    <div>
+                        <div class="text-xs font-bold text-white">Withdrawal KYC</div>
+                        <div class="text-[11px] text-emerald-400">Only needed for payouts</div>
+                    </div>
+                </div>
+            </div>
+
+            <form onsubmit="submitHelpTicket(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Topic</label>
+                    <select id="help-topic" class="w-full px-3.5 py-2 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs text-white">
+                        <option value="Deposit / UTR Delay">Deposit / UTR Delay</option>
+                        <option value="Withdrawal & KYC Help">Withdrawal & KYC Verification Help</option>
+                        <option value="Trade Execution / Chart">Trade Execution / Chart Issue</option>
+                        <option value="Account / Password">Account / Password Assistance</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Describe Your Issue</label>
+                    <textarea id="help-message" rows="3" required placeholder="Write your question or transaction ID here..." class="w-full px-3.5 py-2 bg-[#0b0e14] border border-[#232c3d] rounded-xl text-xs text-white focus:border-cyan-400"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">
+                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Send Support Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        const DB_KEY = 'godugu_world_db';
+        const CLIENT_SESSION_KEY = 'trade_world_active_client_id';
+        const TRADES_STORAGE_KEY = 'trade_world_client_trades';
+        const NOTIFS_STORAGE_KEY = 'trade_world_client_notifs';
+        const SUPABASE_CFG_KEY = 'trade_world_supabase_cfg';
+        const DEFAULT_SUPABASE_URL = 'https://epokzmzlbptxfgzpjudv.supabase.co';
+
+        const fallbackDatabase = {
+            adminProfile: {
+                name: 'TRADE WORLD Master Admin',
+                email: 'admin@tradeworld.com',
+                phone: '+91 98480 12345',
+                password: 'Admin@123',
+                referralCode: 'TRADE2026'
+            },
+            cmsSettings: {
+                siteName: 'TRADE WORLD FOREX & CRYPTO',
+                announcement: 'Welcome to TRADE WORLD! Instant UPI & USDT (BEP20/TRC20) Deposits & Withdrawals 24/7.',
+                minDeposit: 10,
+                minWithdraw: 20,
+                maintenanceMode: false,
+                upiId: 'tradeworld@ybl',
+                bep20Address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+                trc20Address: 'TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL',
+                usdToInr: 86.5
+            },
+            clients: [
+                {
+                    id: 'TW-1001',
+                    name: 'Ramesh Kumar',
+                    email: 'ramesh.k@gmail.com',
+                    phone: '+91 98491 22334',
+                    password: 'User@123',
+                    balance: 1450.00,
+                    status: 'Active',
+                    kycStatus: 'Pending',
+                    kycDocType: 'Aadhaar & PAN',
+                    kycDocNumber: 'Pending Upload',
+                    referredBy: 'TRADE2026'
+                }
+            ],
+            transactions: []
+        };
+
+        const MARKETS = {
+            FOREX: [
+                { symbol: 'EUR/USD', name: 'Euro / US Dollar', price: 1.08450, decimals: 5, volatility: 0.00025 },
+                { symbol: 'GBP/USD', name: 'British Pound / US Dollar', price: 1.26820, decimals: 5, volatility: 0.00032 },
+                { symbol: 'USD/JPY', name: 'US Dollar / Japanese Yen', price: 151.420, decimals: 3, volatility: 0.045 },
+                { symbol: 'USD/INR', name: 'US Dollar / Indian Rupee', price: 86.520, decimals: 3, volatility: 0.015 }
+            ],
+            FTT: [
+                { symbol: 'EUR/USD (OTC)', name: 'Fixed Time 85% Payout', price: 1.08490, decimals: 5, volatility: 0.00030 },
+                { symbol: 'BTC/USD (FTT)', name: 'Bitcoin Fixed Time 85%', price: 96450.00, decimals: 2, volatility: 45.0 },
+                { symbol: 'GOLD (FTT)', name: 'Gold Turbo 85% Payout', price: 2648.50, decimals: 2, volatility: 1.40 }
+            ],
+            METALS: [
+                { symbol: 'XAU/USD', name: 'Gold Spot vs US Dollar', price: 2648.50, decimals: 2, volatility: 1.35 },
+                { symbol: 'XAG/USD', name: 'Silver Spot vs US Dollar', price: 31.420, decimals: 3, volatility: 0.045 },
+                { symbol: 'XPT/USD', name: 'Platinum Spot vs US Dollar', price: 968.40, decimals: 2, volatility: 0.85 }
+            ],
+            INDIAN: [
+                { symbol: 'NIFTY 50', name: 'NSE Nifty 50 Index', price: 24385.50, decimals: 2, volatility: 14.5 },
+                { symbol: 'BANK NIFTY', name: 'NSE Bank Nifty Index', price: 52140.25, decimals: 2, volatility: 28.0 },
+                { symbol: 'RELIANCE', name: 'Reliance Industries Ltd', price: 1312.40, decimals: 2, volatility: 1.8 },
+                { symbol: 'TCS', name: 'Tata Consultancy Services', price: 4185.75, decimals: 2, volatility: 4.2 }
+            ]
+        };
+
+        let db = loadSharedDB();
+        let supabaseClient = null;
+        let supabaseConnected = false;
+
+        let currentClient = null;
+        let displayCurrency = 'USD';
+        let currentCategory = 'FOREX';
+        let currentAsset = MARKETS.FOREX[0];
+        let tradeMode = 'CFD';
+        let fttDurationSec = 15;
+        let generatedOTP = null;
+        let pendingResetEmail = null;
+
+        let candles = [];
+        let openPositions = [];
+        let closedTrades = [];
+        let alertsList = [];
+        let soundEnabled = true;
+
+        function loadSharedDB() {
+            try {
+                const raw = localStorage.getItem(DB_KEY);
+                if (!raw) {
+                    localStorage.setItem(DB_KEY, JSON.stringify(fallbackDatabase));
+                    return JSON.parse(JSON.stringify(fallbackDatabase));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return JSON.parse(JSON.stringify(fallbackDatabase));
+            }
+        }
+
+        function saveSharedDB(syncRemote = true) {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            if (syncRemote && supabaseClient) {
+                pushToSupabaseNow(true);
+            }
+        }
+
+        // ==================== SUPABASE INTEGRATION ====================
+        function getSupabaseConfig() {
+            try {
+                const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        url: parsed.url || DEFAULT_SUPABASE_URL,
+                        anonKey: parsed.anonKey || ''
+                    };
+                }
+            } catch (e) {}
+            return { url: DEFAULT_SUPABASE_URL, anonKey: '' };
+        }
+
+        function updateSupabaseBadge(connected, textOverride) {
+            supabaseConnected = connected;
+            const dot = document.getElementById('supabase-status-dot');
+            const label = document.getElementById('supabase-status-label');
+            if (!dot || !label) return;
+            if (connected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                label.textContent = textOverride || 'Supabase Live';
+                label.className = 'text-emerald-300';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                label.textContent = textOverride || 'Supabase Local';
+                label.className = 'text-slate-300';
+            }
+        }
+
+        async function initSupabaseConnection(pullAfterConnect = true) {
+            const cfg = getSupabaseConfig();
+            if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
+                supabaseClient = null;
+                updateSupabaseBadge(false, 'Supabase Local');
+                return false;
+            }
+            try {
+                supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
+                updateSupabaseBadge(true, 'Supabase Connected');
+                if (pullAfterConnect) {
+                    await pullFromSupabaseNow(true);
+                }
+                return true;
+            } catch (err) {
+                supabaseClient = null;
+                updateSupabaseBadge(false, 'Supabase Error');
+                return false;
+            }
+        }
+
+        function openSupabaseModal() {
+            const cfg = getSupabaseConfig();
+            document.getElementById('sb-url-input').value = cfg.url || DEFAULT_SUPABASE_URL;
+            document.getElementById('sb-key-input').value = cfg.anonKey || '';
+            document.getElementById('supabase-modal').classList.remove('hidden');
+        }
+
+        function closeSupabaseModal() {
+            document.getElementById('supabase-modal').classList.add('hidden');
+        }
+
+        async function saveSupabaseModalConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('sb-url-input').value.trim();
+            const anonKey = document.getElementById('sb-key-input').value.trim();
+            localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url, anonKey }));
+
+            const ok = await initSupabaseConnection(false);
+            if (!ok) {
+                showToast('Could not initialize Supabase. Check URL & Anon Key.', 'error');
+                return;
+            }
+            await pushToSupabaseNow(true);
+            showToast('TRADE WORLD connected & synced with Supabase!', 'success');
+            closeSupabaseModal();
+        }
+
+        async function pushToSupabaseNow(silent = false) {
+            if (!supabaseClient) {
+                if (!silent) showToast('Connect Supabase Anon Key first.', 'error');
+                return;
+            }
+            try {
+                const { error } = await supabaseClient
+                    .from('trade_world_state')
+                    .upsert({
+                        id: 'main',
+                        payload: db,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+
+                if (error) {
+                    updateSupabaseBadge(false, 'Sync Error');
+                    if (!silent) showToast(`Supabase push failed: ${error.message}`, 'error');
+                    return;
+                }
+                updateSupabaseBadge(true, 'Supabase Synced');
+                if (!silent) showToast('Pushed TRADE WORLD state to Supabase!', 'success');
+            } catch (err) {
+                updateSupabaseBadge(false, 'Sync Error');
+                if (!silent) showToast('Network error pushing to Supabase.', 'error');
+            }
+        }
+
+        async function pullFromSupabaseNow(silent = false) {
+            if (!supabaseClient) {
+                if (!silent) showToast('Connect Supabase Anon Key first.', 'error');
+                return;
+            }
+            try {
+                const { data, error } = await supabaseClient
+                    .from('trade_world_state')
+                    .select('payload')
+                    .eq('id', 'main')
+                    .maybeSingle();
+
+                if (error) {
+                    updateSupabaseBadge(false, 'Pull Error');
+                    if (!silent) showToast(`Supabase pull failed: ${error.message}`, 'error');
+                    return;
+                }
+                if (data && data.payload && typeof data.payload === 'object') {
+                    db = {
+                        ...fallbackDatabase,
+                        ...data.payload,
+                        adminProfile: { ...fallbackDatabase.adminProfile, ...(data.payload.adminProfile || {}) },
+                        cmsSettings: { ...fallbackDatabase.cmsSettings, ...(data.payload.cmsSettings || {}) },
+                        clients: Array.isArray(data.payload.clients) ? data.payload.clients : fallbackDatabase.clients,
+                        transactions: Array.isArray(data.payload.transactions) ? data.payload.transactions : []
+                    };
+                    localStorage.setItem(DB_KEY, JSON.stringify(db));
+                    if (currentClient) {
+                        const updated = db.clients.find(c => c.id === currentClient.id);
+                        if (updated) currentClient = updated;
+                        refreshClientUI();
+                        renderClientTxHistory();
+                    }
+                    updateSupabaseBadge(true, 'Supabase Synced');
+                    if (!silent) showToast('Pulled latest state from Supabase!', 'success');
+                } else {
+                    await pushToSupabaseNow(true);
+                    if (!silent) showToast('Initialized main state in Supabase.', 'info');
+                }
+            } catch (err) {
+                updateSupabaseBadge(false, 'Pull Error');
+                if (!silent) showToast('Error fetching from Supabase.', 'error');
+            }
+        }
+
+        // ==================== SOUND & NOTIFICATION ALERTS ====================
+        function playAlertTone(kind = 'info') {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctxAudio = new AudioCtx();
+                const osc = ctxAudio.createOscillator();
+                const gain = ctxAudio.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = kind === 'success' ? 740 : kind === 'error' ? 320 : 540;
+                gain.gain.setValueAtTime(0.08, ctxAudio.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctxAudio.destination);
+                osc.start();
+                osc.stop(ctxAudio.currentTime + 0.26);
+            } catch (e) {}
+        }
+
+        function toggleSoundAlert() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (soundEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-volume-high mr-1"></i>Sound ON`;
+                btn.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark mr-1"></i>Muted`;
+                btn.className = 'text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 cursor-pointer';
+            }
+        }
+
+        function pushAlert(title, message, type = 'info') {
+            const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            alertsList.unshift({
+                id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                title,
+                message,
+                type,
+                time: timeStr,
+                unread: true
+            });
+            alertsList = alertsList.slice(0, 25);
+            saveNotifications();
+            renderNotificationsUI();
+            playAlertTone(type);
+        }
+
+        function saveNotifications() {
+            if (!currentClient) return;
+            localStorage.setItem(`${NOTIFS_STORAGE_KEY}_${currentClient.id}`, JSON.stringify(alertsList));
+        }
+
+        function loadNotifications() {
+            if (!currentClient) return;
+            try {
+                const raw = localStorage.getItem(`${NOTIFS_STORAGE_KEY}_${currentClient.id}`);
+                alertsList = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                alertsList = [];
+            }
+            renderNotificationsUI();
+        }
+
+        function toggleNotificationsDrawer() {
+            const drawer = document.getElementById('notifications-drawer');
+            const willOpen = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden');
+            if (willOpen) {
+                alertsList.forEach(a => a.unread = false);
+                saveNotifications();
+                renderNotificationsUI();
+            }
+        }
+
+        function clearNotifications() {
+            alertsList = [];
+            saveNotifications();
+            renderNotificationsUI();
+        }
+
+        function renderNotificationsUI() {
+            const badge = document.getElementById('notif-badge-count');
+            const listEl = document.getElementById('notifications-list');
+            const unreadCount = alertsList.filter(a => a.unread).length;
+
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (alertsList.length === 0) {
+                listEl.innerHTML = `<p class="text-slate-500 text-center py-4">No notification alerts yet.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = alertsList.map(a => {
+                const color = a.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                    : a.type === 'error' ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+                    : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200';
+                return `
+                    <div class="p-2.5 rounded-xl border ${color}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-[11px]">${a.title}</span>
+                            <span class="text-[10px] opacity-75 font-mono">${a.time}</span>
+                        </div>
+                        <p class="text-[11px] opacity-90 mt-0.5">${a.message}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === DB_KEY) {
+                db = loadSharedDB();
+                if (currentClient) {
+                    const updated = db.clients.find(c => c.id === currentClient.id);
+                    if (updated) {
+                        if (updated.status === 'Blocked') {
+                            showToast('Your account has been blocked by Admin.', 'error');
+                            handleClientLogout();
+                            return;
+                        }
+                        if (updated.kycStatus !== currentClient.kycStatus) {
+                            pushAlert('KYC Status Updated', `Your KYC status is now ${updated.kycStatus}.`, updated.kycStatus === 'Verified' ? 'success' : 'info');
+                        }
+                        if (Math.abs(Number(updated.balance) - Number(currentClient.balance)) > 0.001) {
+                            pushAlert('Wallet Balance Updated', `Updated balance: ${formatMoney(updated.balance)}`, 'success');
+                        }
+                        currentClient = updated;
+                        refreshClientUI();
+                        showToast('Synced latest updates!', 'info');
+                    }
+                }
+            }
+        });
+
+        async function manualSyncFromAdmin() {
+            if (supabaseClient) {
+                await pullFromSupabaseNow(false);
+                return;
+            }
+            db = loadSharedDB();
+            if (currentClient) {
+                const updated = db.clients.find(c => c.id === currentClient.id);
+                if (updated) {
+                    currentClient = updated;
+                    refreshClientUI();
+                    pushAlert('Synced Locally', 'Latest local settings & balance synced.', 'info');
+                    showToast('Synced with TRADE WORLD local database.', 'success');
+                }
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-cyan-400'
+            };
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium transition-all ${styles[type]}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type]} text-sm"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // ==================== CUSTOMER HELP MODAL ====================
+        function openCustomerHelpModal() {
+            const adminEmail = db.adminProfile?.email || 'support@tradeworld.com';
+            document.getElementById('help-admin-email').textContent = adminEmail;
+            document.getElementById('help-email-direct').href = `mailto:${adminEmail}?subject=TRADE%20WORLD%20Customer%20Help`;
+            document.getElementById('customer-help-modal').classList.remove('hidden');
+        }
+
+        function closeCustomerHelpModal() {
+            document.getElementById('customer-help-modal').classList.add('hidden');
+        }
+
+        function submitHelpTicket(e) {
+            e.preventDefault();
+            const topic = document.getElementById('help-topic').value;
+            const msg = document.getElementById('help-message').value.trim();
+            if (!msg) return;
+            if (currentClient) {
+                pushAlert(`Help Ticket: ${topic}`, `Submitted: "${msg.slice(0, 60)}"`, 'info');
+            }
+            showToast('Customer Help request submitted! Our team will assist shortly.', 'success');
+            e.target.reset();
+            closeCustomerHelpModal();
+        }
+
+        // ==================== CURRENCY FORMATTER ====================
+        function getRate() {
+            return Number(db.cmsSettings?.usdToInr || 86.5);
+        }
+
+        function formatMoney(usdAmount) {
+            const val = Number(usdAmount || 0);
+            if (displayCurrency === 'INR') {
+                const inr = val * getRate();
+                return `₹${inr.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+            return `$${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function toUsdFromInput(inputVal) {
+            const num = parseFloat(inputVal) || 0;
+            return displayCurrency === 'INR' ? (num / getRate()) : num;
+        }
+
+        function setDisplayCurrency(curr) {
+            displayCurrency = curr;
+            document.getElementById('curr-btn-USD').className = curr === 'USD'
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition cursor-pointer';
+            document.getElementById('curr-btn-INR').className = curr === 'INR'
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition cursor-pointer';
+
+            document.querySelectorAll('.curr-label').forEach(el => el.textContent = curr);
+            document.getElementById('order-curr-symbol').textContent = curr === 'INR' ? '₹' : '$';
+
+            const stakeInput = document.getElementById('trade-amount-input');
+            if (curr === 'INR' && Number(stakeInput.value) < 500) stakeInput.value = 1000;
+            if (curr === 'USD' && Number(stakeInput.value) >= 500) stakeInput.value = 50;
+
+            refreshClientUI();
+            updateOrderPreview();
+        }
+
+        // ==================== AUTHENTICATION & EMAIL OTP ====================
+        function switchAuthView(view) {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-register').classList.add('hidden');
+            document.getElementById('view-forgot').classList.add('hidden');
+            document.getElementById('auth-tabs').classList.toggle('hidden', view === 'forgot');
+
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+
+            if (view === 'login') {
+                document.getElementById('tab-btn-login').className = 'py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-emerald-400 text-slate-950 transition cursor-pointer';
+                document.getElementById('tab-btn-register').className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+            } else if (view === 'register') {
+                document.getElementById('tab-btn-register').className = 'py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-cyan-400 text-slate-950 transition cursor-pointer';
+                document.getElementById('tab-btn-login').className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+            }
+        }
+
+        function handleClientLogin(e) {
+            e.preventDefault();
+            db = loadSharedDB();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            const client = db.clients.find(c => c.email.toLowerCase() === email && c.password === pass);
+            if (!client) {
+                showToast('Invalid email or password!', 'error');
+                return;
+            }
+            if (client.status === 'Blocked') {
+                showToast('Account Blocked by Admin! Contact Customer Help.', 'error');
+                return;
+            }
+
+            loginSuccess(client);
+        }
+
+        function handleClientRegister(e) {
+            e.preventDefault();
+            db = loadSharedDB();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const currency = document.getElementById('reg-currency').value;
+            const refCode = document.getElementById('reg-ref').value.trim().toUpperCase() || db.adminProfile.referralCode;
+            const password = document.getElementById('reg-pass').value.trim();
+
+            if (db.clients.some(c => c.email.toLowerCase() === email.toLowerCase())) {
+                showToast('This email is already registered!', 'error');
+                return;
+            }
+
+            const newClient = {
+                id: 'TW-' + (1001 + db.clients.length),
+                name,
+                email,
+                phone,
+                password,
+                balance: 100.00,
+                status: 'Active',
+                kycStatus: 'Pending',
+                kycDocType: 'Not Submitted',
+                kycDocNumber: 'Pending Upload',
+                referredBy: refCode
+            };
+
+            db.clients.unshift(newClient);
+            saveSharedDB(true);
+            setDisplayCurrency(currency);
+            showToast('TRADE WORLD account created!', 'success');
+            loginSuccess(newClient);
+        }
+
+        function loginSuccess(client) {
+            currentClient = client;
+            sessionStorage.setItem(CLIENT_SESSION_KEY, client.id);
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('client-app').classList.remove('hidden');
+            loadClientTrades();
+            loadNotifications();
+            initChartCandles();
+            refreshClientUI();
+            resizeCanvas();
+            pushAlert('TRADE WORLD Connected', `Welcome back, ${client.name}!`, 'info');
+        }
+
+        function handleClientLogout() {
+            sessionStorage.removeItem(CLIENT_SESSION_KEY);
+            currentClient = null;
+            document.getElementById('notifications-drawer').classList.add('hidden');
+            document.getElementById('client-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast('Logged out from TRADE WORLD terminal.', 'info');
+        }
+
+        function sendPasswordResetOTP() {
+            db = loadSharedDB();
+            const email = document.getElementById('fp-email').value.trim().toLowerCase();
+            const client = db.clients.find(c => c.email.toLowerCase() === email);
+            if (!client) {
+                showToast('No account found with that email address.', 'error');
+                return;
+            }
+
+            generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+            pendingResetEmail = client.email;
+
+            document.getElementById('fp-target-email').textContent = client.email;
+            document.getElementById('simulated-otp-code').textContent = generatedOTP;
+            document.getElementById('email-otp-banner').classList.remove('hidden');
+            document.getElementById('fp-mailto-link').href = `mailto:${db.adminProfile.email}?subject=Password%20Reset%20Request%20(${client.id})`;
+
+            document.getElementById('fp-step-1').classList.add('hidden');
+            document.getElementById('fp-step-2').classList.remove('hidden');
+            showToast(`6-digit OTP sent to ${client.email}`, 'success');
+        }
+
+        function verifyAndResetPassword(e) {
+            e.preventDefault();
+            const enteredOtp = document.getElementById('fp-otp-input').value.trim();
+            const newPass = document.getElementById('fp-new-pass').value.trim();
+
+            if (enteredOtp !== generatedOTP) {
+                showToast('Invalid OTP code! Please check your email notification.', 'error');
+                return;
+            }
+
+            const client = db.clients.find(c => c.email === pendingResetEmail);
+            if (client) {
+                client.password = newPass;
+                saveSharedDB(true);
+                document.getElementById('email-otp-banner').classList.add('hidden');
+                document.getElementById('fp-step-2').classList.add('hidden');
+                document.getElementById('fp-step-1').classList.remove('hidden');
+                document.getElementById('login-email').value = client.email;
+                document.getElementById('login-pass').value = newPass;
+                switchAuthView('login');
+                showToast('Password updated! You can now login with your new password.', 'success');
+            }
+        }
+
+        // ==================== UI REFRESH & NAVIGATION ====================
+        function switchMainTab(tab) {
+            document.querySelectorAll('.main-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.main-nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.nav === tab;
+                if (btn.classList.contains('flex-1')) {
+                    btn.className = isTarget
+                        ? 'main-nav-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 text-center'
+                        : 'main-nav-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 text-center';
+                } else {
+                    btn.className = isTarget
+                        ? 'main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer'
+                        : 'main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+                }
+            });
+
+            if (tab === 'trade') resizeCanvas();
+            if (tab === 'wallet') updateWithdrawKycGate();
+            if (tab === 'kyc') updateKycView();
+            if (tab === 'history') renderClientTxHistory();
+        }
+
+        function refreshClientUI() {
+            if (!currentClient) return;
+
+            document.getElementById('cms-banner-text').textContent = db.cmsSettings.announcement;
+            document.getElementById('maintenance-banner').classList.toggle('hidden', !db.cmsSettings.maintenanceMode);
+
+            document.getElementById('header-balance').textContent = formatMoney(currentClient.balance);
+            document.getElementById('order-avail-bal').textContent = formatMoney(currentClient.balance);
+
+            const isVerified = currentClient.kycStatus === 'Verified';
+            const kycBadge = document.getElementById('header-kyc-badge');
+            const kycDot = document.getElementById('nav-kyc-dot');
+            if (isVerified) {
+                kycBadge.textContent = 'WITHDRAW KYC OK';
+                kycBadge.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400';
+                kycDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else {
+                kycBadge.textContent = `KYC ${currentClient.kycStatus.toUpperCase()}`;
+                kycBadge.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400';
+                kycDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            }
+
+            document.getElementById('wallet-main-bal').textContent = formatMoney(currentClient.balance);
+            const altText = displayCurrency === 'USD'
+                ? `≈ ₹${(currentClient.balance * getRate()).toLocaleString('en-IN', { maximumFractionDigits: 2 })} INR`
+                : `≈ $${currentClient.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+            document.getElementById('wallet-secondary-bal').textContent = altText;
+
+            document.getElementById('min-with-label').textContent = formatMoney(db.cmsSettings.minWithdraw);
+
+            document.getElementById('prof-id').textContent = currentClient.id;
+            document.getElementById('prof-name').textContent = currentClient.name;
+            document.getElementById('prof-email').textContent = currentClient.email;
+            document.getElementById('prof-phone').textContent = currentClient.phone;
+            document.getElementById('prof-my-ref').textContent = currentClient.referredBy || db.adminProfile.referralCode;
+
+            updateWithdrawKycGate();
+            updateKycView();
+            updateDepositPaymentDetails();
+            renderPositions();
+        }
+
+        // ==================== KYC FOR WITHDRAW ONLY & DEPOSIT / WITHDRAW ====================
+        function updateWithdrawKycGate() {
+            const isVerified = currentClient.kycStatus === 'Verified';
+            document.getElementById('withdraw-kyc-gate').classList.toggle('hidden', isVerified);
+            document.getElementById('withdraw-form').classList.toggle('hidden', !isVerified);
+            if (!isVerified) {
+                document.getElementById('withdraw-kyc-status-text').textContent = currentClient.kycStatus;
+            }
+        }
+
+        function updateKycView() {
+            const isVerified = currentClient.kycStatus === 'Verified';
+            const badge = document.getElementById('kyc-page-status-badge');
+            badge.textContent = `Status: ${currentClient.kycStatus}`;
+            badge.className = isVerified
+                ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 self-start'
+                : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 self-start';
+
+            document.getElementById('kyc-verified-box').classList.toggle('hidden', !isVerified);
+            document.getElementById('kyc-submit-form').classList.toggle('hidden', isVerified);
+            if (isVerified) {
+                document.getElementById('kyc-onfile-doc').textContent = `${currentClient.kycDocType} (${currentClient.kycDocNumber})`;
+            }
+        }
+
+        function submitClientKYC(e) {
+            e.preventDefault();
+            const docType = document.getElementById('kyc-doc-type').value;
+            const docNum = document.getElementById('kyc-doc-num').value.trim();
+
+            currentClient.kycDocType = docType;
+            currentClient.kycDocNumber = docNum;
+            currentClient.kycStatus = 'Pending';
+
+            saveSharedDB(true);
+            refreshClientUI();
+            pushAlert('KYC Submitted', `${docType} submitted for withdrawal verification.`, 'info');
+            showToast('KYC Documents submitted! Waiting for Admin approval for withdrawals.', 'success');
+        }
+
+        function updateDepositPaymentDetails() {
+            const method = document.getElementById('dep-method').value;
+            const titleEl = document.getElementById('dep-gateway-title');
+            const addrEl = document.getElementById('dep-gateway-address');
+            const noteEl = document.getElementById('dep-gateway-note');
+
+            if (method === 'UPI') {
+                titleEl.textContent = 'Official Admin UPI ID';
+                addrEl.textContent = db.cmsSettings.upiId;
+                noteEl.textContent = `Pay in INR at 1 USD = ₹${getRate()} and enter your 12-digit UPI UTR number.`;
+            } else if (method.includes('BEP20')) {
+                titleEl.textContent = 'USDT (BEP20 - BNB Smart Chain) Address';
+                addrEl.textContent = db.cmsSettings.bep20Address;
+                noteEl.textContent = 'Send only USDT on BEP20 network. Paste Transaction Hash below.';
+            } else {
+                titleEl.textContent = 'USDT (TRC20 - TRON) Address';
+                addrEl.textContent = db.cmsSettings.trc20Address;
+                noteEl.textContent = 'Send only USDT on TRC20 network. Paste Transaction Hash below.';
+            }
+        }
+
+        function updateInrEquivalent() {
+            const usd = parseFloat(document.getElementById('dep-amount').value) || 0;
+            const inr = usd * getRate();
+            document.getElementById('dep-inr-hint').textContent = `Payable in INR: ₹${inr.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+        }
+
+        function copyDepositAddress() {
+            const text = document.getElementById('dep-gateway-address').textContent;
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Copied payment address!', 'success');
+        }
+
+        function submitClientDeposit(e) {
+            e.preventDefault();
+            const method = document.getElementById('dep-method').value;
+            const amount = parseFloat(document.getElementById('dep-amount').value);
+            const ref = document.getElementById('dep-ref').value.trim();
+
+            if (amount < db.cmsSettings.minDeposit) {
+                showToast(`Minimum deposit is $${db.cmsSettings.minDeposit}`, 'error');
+                return;
+            }
+
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+            const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
+            db.transactions.unshift({
+                id: txId,
+                clientId: currentClient.id,
+                clientName: currentClient.name,
+                type: 'Deposit',
+                method,
+                details: ref,
+                amount,
+                status: 'Pending',
+                date: now
+            });
+
+            saveSharedDB(true);
+            e.target.reset();
+            updateInrEquivalent();
+            pushAlert('Deposit Request Sent', `${txId}: ${formatMoney(amount)} via ${method} is pending Admin approval.`, 'info');
+            showToast('Deposit request sent to Admin for approval!', 'success');
+        }
+
+        function updateWithdrawPlaceholder() {
+            const method = document.getElementById('with-method').value;
+            const label = document.getElementById('with-dest-label');
+            const input = document.getElementById('with-dest');
+            if (method === 'UPI') {
+                label.textContent = 'Your Receiving UPI ID';
+                input.placeholder = 'yourname@okaxis';
+            } else {
+                label.textContent = `Your ${method} Wallet Address`;
+                input.placeholder = method.includes('BEP20') ? '0x...' : 'T...';
+            }
+        }
+
+        function submitClientWithdraw(e) {
+            e.preventDefault();
+            if (currentClient.kycStatus !== 'Verified') {
+                pushAlert('KYC Needed for Withdrawal', 'Please complete KYC verification before withdrawing funds.', 'error');
+                showToast('KYC verification is required to withdraw funds!', 'error');
+                return;
+            }
+            const method = document.getElementById('with-method').value;
+            const amount = parseFloat(document.getElementById('with-amount').value);
+            const dest = document.getElementById('with-dest').value.trim();
+
+            if (amount < db.cmsSettings.minWithdraw) {
+                showToast(`Minimum withdrawal is $${db.cmsSettings.minWithdraw}`, 'error');
+                return;
+            }
+            if (amount > currentClient.balance) {
+                showToast('Insufficient wallet balance!', 'error');
+                return;
+            }
+
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+            const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
+            db.transactions.unshift({
+                id: txId,
+                clientId: currentClient.id,
+                clientName: currentClient.name,
+                type: 'Withdraw',
+                method,
+                details: dest,
+                amount,
+                status: 'Pending',
+                date: now
+            });
+
+            saveSharedDB(true);
+            e.target.reset();
+            pushAlert('Withdrawal Requested', `${txId}: ${formatMoney(amount)} via ${method} submitted.`, 'info');
+            showToast('Withdrawal request submitted! Admin will process shortly.', 'success');
+        }
+
+        function renderClientTxHistory() {
+            const tbody = document.getElementById('client-tx-history-body');
+            const myTx = db.transactions.filter(t => t.clientId === currentClient.id);
+            if (myTx.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">No deposits or withdrawals yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = myTx.map(tx => `
+                <tr class="hover:bg-slate-800/30">
+                    <td class="py-3 px-3">
+                        <div class="font-mono font-bold text-white">${tx.id}</div>
+                        <div class="text-[10px] text-slate-400">${tx.date}</div>
+                    </td>
+                    <td class="py-3 px-3 font-bold ${tx.type === 'Deposit' ? 'text-emerald-400' : 'text-amber-400'}">${tx.type}</td>
+                    <td class="py-3 px-3">
+                        <div class="text-slate-200">${tx.method}</div>
+                        <div class="text-[10px] font-mono text-slate-400">${tx.details}</div>
+                    </td>
+                    <td class="py-3 px-3 font-mono font-bold text-white">${formatMoney(tx.amount)}</td>
+                    <td class="py-3 px-3 text-right">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                            tx.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' :
+                            tx.status === 'Pending' ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400'
+                        }">${tx.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function copyClientRef() {
+            const code = document.getElementById('prof-my-ref').textContent;
+            const temp = document.createElement('input');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Copied Referral Code: ${code}`, 'success');
+        }
+
+        // ==================== TRADING ENGINE & LIVE CHART ====================
+        function selectMarketCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = btn.id === `cat-${cat}`
+                    ? 'cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer'
+                    : 'cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0b0e14] text-slate-300 hover:text-white border border-[#232c3d] transition cursor-pointer';
+            });
+
+            if (cat === 'FTT') setTradeMode('FTT');
+            renderAssetPills();
+            selectAsset(MARKETS[cat][0]);
+        }
+
+        function renderAssetPills() {
+            const container = document.getElementById('asset-pills-container');
+            const list = MARKETS[currentCategory];
+            container.innerHTML = list.map(asset => `
+                <button type="button" onclick="selectAssetBySymbol('${asset.symbol}')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold whitespace-nowrap transition cursor-pointer ${
+                        currentAsset.symbol === asset.symbol
+                        ? 'bg-slate-800 text-amber-400 border border-amber-500/50'
+                        : 'bg-[#0b0e14] text-slate-400 hover:text-white border border-[#232c3d]'
+                    }">
+                    ${asset.symbol}
+                </button>
+            `).join('');
+        }
+
+        function selectAssetBySymbol(symbol) {
+            const found = MARKETS[currentCategory].find(a => a.symbol === symbol);
+            if (found) selectAsset(found);
+        }
+
+        function selectAsset(asset) {
+            currentAsset = asset;
+            renderAssetPills();
+            document.getElementById('chart-asset-symbol').textContent = asset.symbol;
+            document.getElementById('chart-asset-badge').textContent = currentCategory;
+            document.getElementById('chart-asset-name').textContent = `${asset.name} • Live Liquidity`;
+            initChartCandles();
+            updateLivePriceDisplay();
+        }
+
+        function setTradeMode(mode) {
+            tradeMode = mode;
+            document.getElementById('mode-btn-CFD').className = mode === 'CFD'
+                ? 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer'
+                : 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+            document.getElementById('mode-btn-FTT').className = mode === 'FTT'
+                ? 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer'
+                : 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+
+            document.getElementById('cfd-controls').classList.toggle('hidden', mode !== 'CFD');
+            document.getElementById('ftt-controls').classList.toggle('hidden', mode !== 'FTT');
+
+            document.getElementById('btn-buy-label').textContent = mode === 'FTT' ? 'HIGHER / UP' : 'BUY / LONG';
+            document.getElementById('btn-sell-label').textContent = mode === 'FTT' ? 'LOWER / DOWN' : 'SELL / SHORT';
+            updateOrderPreview();
+        }
+
+        function setFttDuration(sec) {
+            fttDurationSec = sec;
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                btn.className = Number(btn.dataset.dur) === sec
+                    ? 'dur-btn py-2 rounded-xl bg-amber-500 text-slate-950 font-mono text-xs font-bold cursor-pointer'
+                    : 'dur-btn py-2 rounded-xl bg-[#0b0e14] border border-[#232c3d] text-slate-300 font-mono text-xs cursor-pointer';
+            });
+        }
+
+        function setQuickStake(addVal) {
+            const input = document.getElementById('trade-amount-input');
+            const mult = displayCurrency === 'INR' ? 50 : 1;
+            input.value = (parseFloat(input.value) || 0) + (addVal * mult);
+            updateOrderPreview();
+        }
+
+        function updateOrderPreview() {
+            const rawInput = parseFloat(document.getElementById('trade-amount-input').value) || 0;
+            const usdStake = toUsdFromInput(rawInput);
+            document.getElementById('cfd-lot-display').textContent = `${Math.max(0.01, (usdStake / 1000)).toFixed(2)} Lots`;
+            document.getElementById('ftt-payout-preview').textContent = formatMoney(usdStake * 1.85);
+        }
+
+        function setTimeframe(tf) {
+            document.querySelectorAll('.tf-btn').forEach(b => {
+                b.className = b.textContent === tf
+                    ? 'tf-btn px-2 py-1 rounded-lg bg-slate-800 text-amber-400 font-bold'
+                    : 'tf-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white';
+            });
+            initChartCandles();
+        }
+
+        function placeOrder(direction) {
+            if (!currentClient) return;
+            const rawStake = parseFloat(document.getElementById('trade-amount-input').value);
+            const usdStake = toUsdFromInput(rawStake);
+
+            if (isNaN(usdStake) || usdStake <= 0) {
+                showToast('Enter a valid trade amount!', 'error');
+                return;
+            }
+            if (usdStake > currentClient.balance) {
+                showToast('Insufficient wallet balance for this trade!', 'error');
+                return;
+            }
+
+            currentClient.balance -= usdStake;
+            saveSharedDB(true);
+            refreshClientUI();
+
+            const trade = {
+                id: 'TRD-' + Math.floor(10000 + Math.random() * 90000),
+                clientId: currentClient.id,
+                symbol: currentAsset.symbol,
+                category: currentCategory,
+                mode: tradeMode,
+                direction,
+                stakeUsd: usdStake,
+                entryPrice: currentAsset.price,
+                leverage: Number(document.getElementById('cfd-leverage').value || 100),
+                expiresAt: tradeMode === 'FTT' ? Date.now() + (fttDurationSec * 1000) : null,
+                durationSec: fttDurationSec
+            };
+
+            openPositions.unshift(trade);
+            saveClientTrades();
+            renderPositions();
+            pushAlert('Trade Opened', `${tradeMode} ${direction} on ${trade.symbol} (${formatMoney(usdStake)})`, 'info');
+            showToast(`${tradeMode} ${direction} opened on ${trade.symbol} (${formatMoney(usdStake)})`, 'success');
+        }
+
+        function closeCfdPosition(tradeId) {
+            const idx = openPositions.findIndex(t => t.id === tradeId);
+            if (idx === -1) return;
+            const trade = openPositions[idx];
+            const pnlUsd = calculateCfdPnl(trade);
+            const returnAmount = Math.max(0, trade.stakeUsd + pnlUsd);
+
+            currentClient.balance += returnAmount;
+            saveSharedDB(true);
+
+            openPositions.splice(idx, 1);
+            closedTrades.unshift({
+                ...trade,
+                exitPrice: currentAsset.price,
+                pnlUsd,
+                result: pnlUsd >= 0 ? 'PROFIT' : 'LOSS'
+            });
+
+            saveClientTrades();
+            refreshClientUI();
+            const alertType = pnlUsd >= 0 ? 'success' : 'error';
+            pushAlert('CFD Trade Closed', `${trade.symbol}: ${pnlUsd >= 0 ? '+' : ''}${formatMoney(pnlUsd)}`, alertType);
+            showToast(`Trade closed! P&L: ${pnlUsd >= 0 ? '+' : ''}${formatMoney(pnlUsd)}`, alertType);
+        }
+
+        function closeAllCfdPositions() {
+            const cfdIds = openPositions.filter(t => t.mode === 'CFD').map(t => t.id);
+            if (cfdIds.length === 0) {
+                showToast('No open CFD positions to close.', 'info');
+                return;
+            }
+            cfdIds.forEach(id => closeCfdPosition(id));
+        }
+
+        function calculateCfdPnl(trade) {
+            const inst = findInstrument(trade.symbol) || currentAsset;
+            const diff = inst.price - trade.entryPrice;
+            const pctMove = diff / trade.entryPrice;
+            const multiplier = trade.direction === 'BUY' ? 1 : -1;
+            return trade.stakeUsd * pctMove * trade.leverage * multiplier;
+        }
+
+        function findInstrument(symbol) {
+            for (const cat of Object.keys(MARKETS)) {
+                const found = MARKETS[cat].find(a => a.symbol === symbol);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function switchPositionsTab(tab) {
+            document.getElementById('open-positions-wrapper').classList.toggle('hidden', tab !== 'open');
+            document.getElementById('closed-positions-wrapper').classList.toggle('hidden', tab !== 'closed');
+            document.getElementById('pos-tab-open').className = tab === 'open'
+                ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+                : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
+            document.getElementById('pos-tab-closed').className = tab === 'closed'
+                ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+                : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
+        }
+
+        function renderPositions() {
+            document.getElementById('open-pos-count').textContent = openPositions.length;
+            document.getElementById('closed-pos-count').textContent = closedTrades.length;
+
+            const openBody = document.getElementById('open-positions-body');
+            let totalFloating = 0;
+
+            if (openPositions.length === 0) {
+                openBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No active trades. Select an asset and click BUY or SELL to start trading.</td></tr>`;
+            } else {
+                openBody.innerHTML = openPositions.map(t => {
+                    const inst = findInstrument(t.symbol) || currentAsset;
+                    let statusCol = '';
+                    let pnlUsd = 0;
+
+                    if (t.mode === 'FTT') {
+                        const remSec = Math.max(0, Math.ceil((t.expiresAt - Date.now()) / 1000));
+                        const isWinning = t.direction === 'BUY' ? inst.price > t.entryPrice : inst.price < t.entryPrice;
+                        pnlUsd = isWinning ? (t.stakeUsd * 0.85) : -t.stakeUsd;
+                        statusCol = `<span class="font-mono font-bold text-amber-400"><i class="fa-solid fa-hourglass-half mr-1"></i>${remSec}s</span>`;
+                    } else {
+                        pnlUsd = calculateCfdPnl(t);
+                        statusCol = `<span class="font-mono text-slate-300">${inst.price.toFixed(inst.decimals)}</span>`;
+                    }
+                    totalFloating += pnlUsd;
+
+                    return `
+                        <tr class="hover:bg-slate-800/30">
+                            <td class="py-2.5 px-3">
+                                <span class="font-mono font-bold text-white">${t.symbol}</span>
+                                <span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-amber-400">${t.mode}</span>
+                            </td>
+                            <td class="py-2.5 px-3 font-bold ${t.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${t.mode === 'FTT' ? (t.direction === 'BUY' ? 'HIGHER' : 'LOWER') : t.direction}
+                            </td>
+                            <td class="py-2.5 px-3 font-mono text-white">${formatMoney(t.stakeUsd)}</td>
+                            <td class="py-2.5 px-3 font-mono text-slate-300">${t.entryPrice.toFixed(inst.decimals)}</td>
+                            <td class="py-2.5 px-3">${statusCol}</td>
+                            <td class="py-2.5 px-3 font-mono font-bold ${pnlUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${pnlUsd >= 0 ? '+' : ''}${formatMoney(pnlUsd)}
+                            </td>
+                            <td class="py-2.5 px-3 text-right">
+                                ${t.mode === 'CFD'
+                                    ? `<button type="button" onclick="closeCfdPosition('${t.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold transition cursor-pointer">Close</button>`
+                                    : `<span class="text-[10px] text-slate-500">Auto-Close</span>`
+                                }
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const floatEl = document.getElementById('total-floating-pnl');
+            floatEl.textContent = `${totalFloating >= 0 ? '+' : ''}${formatMoney(totalFloating)}`;
+            floatEl.className = `font-mono font-bold ${totalFloating >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            const closedBody = document.getElementById('closed-positions-body');
+            if (closedTrades.length === 0) {
+                closedBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No closed trades yet.</td></tr>`;
+            } else {
+                closedBody.innerHTML = closedTrades.slice(0, 20).map(t => `
+                    <tr class="hover:bg-slate-800/30">
+                        <td class="py-2.5 px-3 font-mono font-bold text-white">${t.symbol}</td>
+                        <td class="py-2.5 px-3 text-slate-400">${t.mode}</td>
+                        <td class="py-2.5 px-3 font-bold ${t.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${t.direction}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-300">${formatMoney(t.stakeUsd)}</td>
+                        <td class="py-2.5 px-3">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.pnlUsd >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.result}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono font-bold ${t.pnlUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${t.pnlUsd >= 0 ? '+' : ''}${formatMoney(t.pnlUsd)}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function saveClientTrades() {
+            if (!currentClient) return;
+            localStorage.setItem(`${TRADES_STORAGE_KEY}_${currentClient.id}`, JSON.stringify({ openPositions, closedTrades }));
+        }
+
+        function loadClientTrades() {
+            if (!currentClient) return;
+            try {
+                const raw = localStorage.getItem(`${TRADES_STORAGE_KEY}_${currentClient.id}`);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    openPositions = parsed.openPositions || [];
+                    closedTrades = parsed.closedTrades || [];
+                } else {
+                    openPositions = [];
+                    closedTrades = [];
+                }
+            } catch (e) {
+                openPositions = [];
+                closedTrades = [];
+            }
+        }
+
+        // ==================== CANVAS CANDLESTICK CHART ====================
+        const canvas = document.getElementById('trading-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('chart-wrapper');
+            if (!wrapper) return;
+            canvas.width = wrapper.clientWidth;
+            canvas.height = wrapper.clientHeight;
+            drawChart();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function initChartCandles() {
+            candles = [];
+            let price = currentAsset.price;
+            for (let i = 0; i < 45; i++) {
+                const change = (Math.random() - 0.49) * currentAsset.volatility * 2.2;
+                const open = price;
+                const close = price + change;
+                const high = Math.max(open, close) + Math.random() * currentAsset.volatility;
+                const low = Math.min(open, close) - Math.random() * currentAsset.volatility;
+                candles.push({ open, high, low, close });
+                price = close;
+            }
+            currentAsset.price = price;
+            drawChart();
+        }
+
+        function updateLivePriceDisplay() {
+            const p = currentAsset.price.toFixed(currentAsset.decimals);
+            const spread = currentAsset.volatility * 0.15;
+            document.getElementById('chart-live-price').textContent = p;
+            document.getElementById('btn-buy-price').textContent = (currentAsset.price + spread).toFixed(currentAsset.decimals);
+            document.getElementById('btn-sell-price').textContent = (currentAsset.price - spread).toFixed(currentAsset.decimals);
+        }
+
+        function drawChart() {
+            if (!ctx || candles.length === 0) return;
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 5; i++) {
+                const y = (h / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            const minPrice = Math.min(...candles.map(c => c.low));
+            const maxPrice = Math.max(...candles.map(c => c.high));
+            const range = (maxPrice - minPrice) || 1;
+            const padTop = 28;
+            const padBottom = 24;
+            const usableH = h - padTop - padBottom;
+
+            const toY = (val) => padTop + usableH - ((val - minPrice) / range) * usableH;
+
+            const rightMargin = 75;
+            const chartW = w - rightMargin;
+            const step = chartW / candles.length;
+            const candleW = Math.max(4, step * 0.62);
+
+            candles.forEach((c, idx) => {
+                const x = idx * step + step / 2;
+                const isBull = c.close >= c.open;
+                ctx.strokeStyle = isBull ? '#10b981' : '#ef4444';
+                ctx.fillStyle = isBull ? '#10b981' : '#ef4444';
+
+                ctx.beginPath();
+                ctx.moveTo(x, toY(c.high));
+                ctx.lineTo(x, toY(c.low));
+                ctx.stroke();
+
+                const yOpen = toY(c.open);
+                const yClose = toY(c.close);
+                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+                ctx.fillRect(x - candleW / 2, Math.min(yOpen, yClose), candleW, bodyH);
+            });
+
+            const last = candles[candles.length - 1];
+            const liveY = toY(last.close);
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(0, liveY);
+            ctx.lineTo(w - rightMargin, liveY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(w - rightMargin + 4, liveY - 10, rightMargin - 8, 20);
+            ctx.fillStyle = '#0b0e14';
+            ctx.font = 'bold 10px JetBrains Mono';
+            ctx.fillText(last.close.toFixed(currentAsset.decimals), w - rightMargin + 8, liveY + 3);
+        }
+
+        setInterval(() => {
+            const clockEl = document.getElementById('live-ist-clock');
+            if (clockEl) {
+                clockEl.textContent = 'IST: ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
+            }
+
+            Object.keys(MARKETS).forEach(cat => {
+                MARKETS[cat].forEach(inst => {
+                    const delta = (Math.random() - 0.495) * inst.volatility;
+                    inst.price = Math.max(0.0001, inst.price + delta);
+                });
+            });
+
+            if (candles.length > 0) {
+                const last = candles[candles.length - 1];
+                last.close = currentAsset.price;
+                last.high = Math.max(last.high, last.close);
+                last.low = Math.min(last.low, last.close);
+
+                if (Math.random() < 0.22) {
+                    candles.shift();
+                    candles.push({
+                        open: currentAsset.price,
+                        high: currentAsset.price,
+                        low: currentAsset.price,
+                        close: currentAsset.price
+                    });
+                }
+            }
+
+            if (currentClient) {
+                updateLivePriceDisplay();
+                drawChart();
+
+                let settledAny = false;
+                for (let i = openPositions.length - 1; i >= 0; i--) {
+                    const t = openPositions[i];
+                    if (t.mode === 'FTT' && Date.now() >= t.expiresAt) {
+                        const inst = findInstrument(t.symbol) || currentAsset;
+                        const isWin = t.direction === 'BUY' ? inst.price > t.entryPrice : inst.price < t.entryPrice;
+                        const pnlUsd = isWin ? (t.stakeUsd * 0.85) : -t.stakeUsd;
+                        if (isWin) {
+                            currentClient.balance += (t.stakeUsd + pnlUsd);
+                        }
+                        openPositions.splice(i, 1);
+                        closedTrades.unshift({
+                            ...t,
+                            exitPrice: inst.price,
+                            pnlUsd,
+                            result: isWin ? 'WIN (+85%)' : 'LOSS'
+                        });
+                        settledAny = true;
+                        pushAlert(
+                            isWin ? `FTT WON (${t.symbol})` : `FTT Closed (${t.symbol})`,
+                            isWin ? `+${formatMoney(pnlUsd)} credited to balance.` : `Loss: -${formatMoney(t.stakeUsd)}`,
+                            isWin ? 'success' : 'error'
+                        );
+                        showToast(
+                            isWin ? `FTT WON! +${formatMoney(pnlUsd)} credited!` : `FTT Expired: -${formatMoney(t.stakeUsd)}`,
+                            isWin ? 'success' : 'error'
+                        );
+                    }
+                }
+
+                if (settledAny) {
+                    saveSharedDB(true);
+                    saveClientTrades();
+                    refreshClientUI();
+                } else {
+                    renderPositions();
+                }
+            }
+        }, 1000);
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            selectMarketCategory('FOREX');
+            await initSupabaseConnection(true);
+            const savedClientId = sessionStorage.getItem(CLIENT_SESSION_KEY);
+            if (savedClientId) {
+                const found = db.clients.find(c => c.id === savedClientId);
+                if (found && found.status !== 'Blocked') {
+                    loginSuccess(found);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
