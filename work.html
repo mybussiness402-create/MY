@@ -1,0 +1,950 @@
+</div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">6-Digit Recovery OTP</label>
+          <input id="forgot-otp" type="text" maxlength="6" required placeholder="Enter 6-digit OTP"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono tracking-widest text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">New Password</label>
+          <input id="forgot-new-password" type="password" required minlength="6" placeholder="Create new password (min 6 chars)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+          Update Password & Sign In
+        </button>
+      </form>
+
+      <!-- CLIENT REGISTRATION FORM -->
+      <form id="form-client-register" onsubmit="handleClientRegister(event)" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Full Name</label>
+          <input id="reg-name" type="text" required placeholder="Enter your full name"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Mobile Number or Email</label>
+          <div class="flex gap-2">
+            <input id="reg-identifier" type="text" required placeholder="+91 9876543210"
+              class="flex-1 px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            <button type="button" onclick="sendDemoOtp('reg')" class="btn-3d-shine px-3 py-2.5 rounded-2xl bg-upGreen text-slate-950 text-xs font-bold shrink-0">
+              Get OTP
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">6-Digit OTP Verification</label>
+          <input id="reg-otp" type="text" maxlength="6" required placeholder="Enter 6-digit OTP"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono tracking-widest text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Create Password</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 characters"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+          Create Desktop Account
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer class="border-t border-lineBorder bg-cardBg/60 py-4 px-6 text-xs text-textMuted">
+  <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <span>&copy; 2026 <span class="brand-name-text font-semibold text-textMain">Quick Trade</span> Web Platform. All rights reserved.</span>
+    <span>NIFTY 50 • 1m–24h FIXED TIME • USDT BEP-20 • P2P • 1 USD = ₹90</span>
+  </div>
+</footer>
+  <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+    <div>
+      <label class="block text-xs font-semibold text-textMuted mb-1">Admin User ID</label>
+      <input id="admin-login-id" type="text" required autocomplete="off" placeholder="Enter Admin ID"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-textMuted mb-1">Security Key / Password</label>
+      <input id="admin-login-pass" type="password" required placeholder="••••••••"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+    </div>
+    <button type="submit" class="btn-3d-shine w-full py-2.5 rounded-xl bg-upGreen text-slate-950 font-extrabold text-sm">
+      Authenticate Admin Session
+    </button>
+  </form>
+</div>
+      <!-- Desktop Top Navigation Menu -->
+      <nav class="flex items-center gap-1.5 bg-elevatedBg p-1 rounded-2xl border border-lineBorder text-xs font-extrabold overflow-x-auto">
+        <button onclick="switchClientView('trade')" data-cnav="trade" class="cnav-btn btn-3d-shine px-3.5 py-2 rounded-xl bg-upGreen text-slate-950 flex items-center gap-1.5">
+          <span>📈 Trade Terminal</span>
+        </button>
+        <button onclick="switchClientView('p2p')" data-cnav="p2p" class="cnav-btn px-3.5 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+          <span>⇄ P2P Market</span>
+        </button>
+        <button onclick="switchClientView('wallet')" data-cnav="wallet" class="cnav-btn px-3.5 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+          <span>💳 Silver Card & Transfer</span>
+        </button>
+        <button onclick="switchClientView('kyc')" data-cnav="kyc" class="cnav-btn px-3.5 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+          <span>🛡️ KYC</span>
+        </button>
+        <button onclick="switchClientView('helpdesk')" data-cnav="helpdesk" class="cnav-btn px-3.5 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+          <span>💬 Helpdesk</span>
+        </button>
+        <button onclick="switchClientView('profile')" data-cnav="profile" class="cnav-btn px-3.5 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+          <span>👤 Profile</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Right: Currency Toggle, Demo/Real Switcher, Profile & Theme -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="toggleDisplayCurrency()" id="header-currency-btn"
+        class="btn-usd-inr px-3 py-1.5 rounded-xl font-mono font-black text-xs tracking-wide flex items-center gap-1">
+        <span>💱 USD to INR (₹90)</span>
+      </button>
+
+      <div class="flex items-center bg-elevatedBg border border-slate-600/60 rounded-xl p-1 gap-1">
+        <button id="btn-acc-demo" onclick="setAccountType('demo')" class="btn-demo-fancy px-3 py-1 rounded-lg text-xs font-extrabold">
+          🎮 Demo: <span id="bal-demo-text" class="font-mono">₹9.0L</span>
+        </button>
+        <button id="btn-acc-real" onclick="setAccountType('real')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
+          💰 Real: <span id="bal-real-text" class="font-mono">₹0</span>
+        </button>
+      </div>
+
+      <button onclick="toggleProfilePopover()" id="header-profile-btn" title="Silver Card & Profile"
+        class="btn-3d-shine p-2 rounded-xl bg-upGreen text-slate-950 font-extrabold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <button onclick="toggleColorMode()" class="p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white" title="Theme">
+        <span class="theme-icon-slot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Quick User Profile Popover Card -->
+<div id="user-profile-popover" class="hidden fixed top-16 right-6 z-50 w-80 bg-cardBg border border-slate-400/50 rounded-3xl p-4 shadow-2xl space-y-3 text-xs">
+  <div class="silver-debit-card rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-1.5">
+        <div class="silver-chip w-6 h-4 rounded-xs"></div>
+        <span class="text-[10px] font-black uppercase tracking-widest text-slate-800">Quick Trade Silver</span>
+      </div>
+      <button onclick="toggleDisplayCurrency()" class="btn-usd-inr px-2 py-0.5 rounded-md font-mono font-extrabold text-[10px]">
+        ₹ INR ⇄ $ USD
+      </button>
+    </div>
+    <div>
+      <div class="text-[10px] font-bold text-slate-600">Real Account Balance</div>
+      <div id="popover-card-balance" class="text-xl font-mono font-black tracking-tight text-slate-950">₹0.00</div>
+      <div id="popover-card-subbalance" class="text-[10px] font-mono font-bold text-slate-700">≈ $0.00 USD</div>
+    </div>
+    <div class="flex items-center justify-between text-[10px] font-mono text-slate-800 pt-1 border-t border-slate-400/50">
+      <span id="popover-user-name" class="font-sans font-black text-xs uppercase">TRADER</span>
+      <span id="popover-user-id" class="font-bold">QT-0000</span>
+    </div>
+  </div>
+
+  <div class="flex justify-between text-[11px] px-1">
+    <span class="text-textMuted">ID: <strong id="popover-user-contact" class="text-textMain">---</strong></span>
+    <span id="popover-user-kyc" class="font-bold text-upGreen">UNVERIFIED</span>
+  </div>
+
+  <div class="grid grid-cols-3 gap-1.5 pt-1">
+    <button onclick="switchClientView('wallet'); toggleProfilePopover();" class="btn-3d-shine py-2 rounded-xl bg-upGreen text-slate-950 font-extrabold">Card</button>
+    <button onclick="switchClientView('p2p'); toggleProfilePopover();" class="btn-3d-forex py-2 rounded-xl font-extrabold">P2P</button>
+    <button onclick="logoutSession()" class="py-2 rounded-xl bg-red-600 text-white font-bold">Logout</button>
+  </div>
+</div>
+
+<!-- ==================== CLIENT VIEW 1: 3-COLUMN DESKTOP TRADING TERMINAL ==================== -->
+<main id="client-view-trade" class="flex-1 max-w-[1680px] w-full mx-auto p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+  <!-- LEFT SIDEBAR: DESKTOP MARKET WATCHLIST (3 Columns) -->
+  <aside class="lg:col-span-3 bg-cardBg border border-lineBorder rounded-3xl p-4 flex flex-col gap-3 shadow-lg">
+    <div class="flex items-center justify-between border-b border-lineBorder pb-2.5">
+      <span class="text-xs font-black uppercase tracking-wider text-textMain">Market Watchlist</span>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-upGreen/15 text-upGreen">LIVE FEED</span>
+    </div>
+
+    <div class="grid grid-cols-3 gap-1 bg-elevatedBg p-1 rounded-xl border border-lineBorder text-[11px] font-extrabold">
+      <button onclick="filterMarketCategory('ALL')" data-mcat="ALL" class="mcat-btn btn-3d-shine py-1.5 rounded-lg bg-upGreen text-slate-950">All</button>
+      <button onclick="filterMarketCategory('INDIAN')" data-mcat="INDIAN" class="mcat-btn py-1.5 rounded-lg text-emerald-300">🇮🇳 India</button>
+      <button onclick="filterMarketCategory('FOREX')" data-mcat="FOREX" class="mcat-btn py-1.5 rounded-lg text-sky-300">⚡ FX/Crypto</button>
+    </div>
+
+    <div id="asset-selector-bar" class="flex-1 space-y-2 overflow-y-auto max-h-[540px] pr-1"></div>
+  </aside>
+
+  <!-- CENTER: WIDE DESKTOP CANDLESTICK CHART & SIGNAL BAR (6 Columns) -->
+  <div class="lg:col-span-6 flex flex-col gap-3">
+    <div id="live-signal-container" class="bg-cardBg border border-emerald-500/40 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
+      <div class="flex items-center gap-2.5">
+        <span id="live-signal-dot" class="w-2.5 h-2.5 rounded-full bg-upGreen"></span>
+        <span class="text-xs font-black uppercase tracking-wider text-textMuted">AI Market Signal:</span>
+        <span id="live-signal-badge" class="btn-3d-shine px-3.5 py-1 rounded-lg bg-upGreen text-slate-950 font-black text-xs">
+          ▲ STRONG BUY • HIGHER (92%)
+        </span>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-mono">
+        <span class="text-textMuted">RSI(14): <strong id="signal-rsi-val" class="text-upGreen">61.4</strong></span>
+        <span class="text-textMuted">Trend: <strong id="signal-trend-val" class="text-upGreen">BULLISH</strong></span>
+      </div>
+    </div>
+
+    <div class="flex-1 bg-cardBg border border-lineBorder rounded-3xl p-4 flex flex-col gap-3 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="chart-asset-title" class="font-black text-base text-textMain">🇮🇳 NIFTY 50</span>
+          <span id="chart-live-price" class="font-mono font-black text-base px-3 py-0.5 rounded-lg bg-yellow-400/15 text-yellow-400 border border-yellow-400/50">24,385.50</span>
+          <span id="chart-payout-badge" class="font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400">+90%</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="setChartType('candle')" id="btn-chart-candle" class="btn-3d-shine px-3 py-1.5 rounded-lg bg-upGreen text-slate-950 font-bold text-xs">Candles</button>
+          <button onclick="setChartType('area')" id="btn-chart-area" class="px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 font-bold text-xs">Area</button>
+          <button onclick="toggleIndicator('sma')" id="btn-ind-sma" class="px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 font-bold text-xs">SMA 14</button>
+        </div>
+      </div>
+
+      <div id="chart-wrapper" class="relative w-full h-[360px] lg:h-[490px] rounded-2xl overflow-hidden bg-[#060911] border border-lineBorder">
+        <canvas id="trading-canvas" class="w-full h-full block"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR: ORDER EXECUTION & OPEN POSITIONS (3 Columns) -->
+  <aside class="lg:col-span-3 flex flex-col gap-3">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-4 flex flex-col justify-between gap-4 shadow-lg">
+      <div class="flex items-center justify-between border-b border-lineBorder pb-2.5">
+        <span class="text-xs font-extrabold uppercase text-textMuted">Order Ticket (1m–24h)</span>
+        <span id="ticket-account-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-400/30">DEMO ACCOUNT</span>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-textMuted flex justify-between">
+          <span>Amount (USD $ • ₹90/$)</span>
+          <span id="ticket-avail-bal" class="font-mono text-yellow-400 font-bold">$10,000.00</span>
+        </label>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustTradeAmount(-10)" class="btn-3d-red w-11 h-11 rounded-2xl font-black text-base">-</button>
+          <input id="trade-amount-input" type="number" min="1" value="50" oninput="updateProfitPreview()"
+            class="flex-1 h-11 text-center font-mono font-extrabold text-base rounded-2xl bg-elevatedBg border border-lineBorder text-textMain" />
+          <button onclick="adjustTradeAmount(10)" class="btn-3d-shine w-11 h-11 rounded-2xl bg-upGreen text-slate-950 font-black text-base">+</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 pt-1">
+          <button onclick="setTradeAmount(10)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$10</button>
+          <button onclick="setTradeAmount(50)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$50</button>
+          <button onclick="setTradeAmount(100)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$100</button>
+          <button onclick="setTradeAmount(500)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$500</button>
+        </div>
+      </div>
+
+      <!-- FIXED TIME EXPIRATION: 1 MIN TO 24 HOURS -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-textMuted">Fixed Time (1m – 24h)</label>
+          <span id="selected-duration-label" class="text-[11px] font-mono font-black text-upGreen">1m (60s)</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="setTradeDuration(60)" data-dur="60" class="dur-btn btn-3d-shine py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-mono font-extrabold">1m</button>
+          <button type="button" onclick="setTradeDuration(300)" data-dur="300" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">5m</button>
+          <button type="button" onclick="setTradeDuration(900)" data-dur="900" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">15m</button>
+          <button type="button" onclick="setTradeDuration(3600)" data-dur="3600" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">1h</button>
+          <button type="button" onclick="setTradeDuration(21600)" data-dur="21600" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">6h</button>
+          <button type="button" onclick="setTradeDuration(86400)" data-dur="86400" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">24h</button>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input id="custom-duration-minutes" type="number" min="1" max="1440" value="1"
+            oninput="setCustomDurationMinutes(this.value)"
+            class="w-24 px-2.5 py-1.5 rounded-xl bg-elevatedBg border border-lineBorder font-mono text-xs font-bold text-textMain" />
+          <span class="text-[11px] text-textMuted">Custom minutes (1 – 1440 min = 24h)</span>
+        </div>
+      </div>
+
+      <div class="bg-elevatedBg border border-emerald-500/30 rounded-2xl p-3 text-center space-y-0.5">
+        <div class="text-[11px] text-textMuted">Fixed Return (<span id="profit-pct-label">90%</span>)</div>
+        <div id="projected-payout-val" class="text-xl font-mono font-black text-upGreen">₹8,550.00</div>
+        <div id="projected-payout-sub" class="text-xs font-mono text-textMuted">$95.00 USD (1 USD = ₹90)</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="executeTrade('UP')" class="btn-3d-shine py-4 px-3 rounded-2xl bg-upGreen text-slate-950 font-black text-sm flex items-center justify-center gap-1.5 glow-up">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          <span>BUY / UP</span>
+        </button>
+        <button onclick="executeTrade('DOWN')" class="btn-3d-red py-4 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 glow-down">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <span>SELL / DOWN</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 bg-cardBg border border-lineBorder rounded-3xl p-4 shadow">
+      <div class="flex items-center justify-between mb-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-textMuted">Positions (<span id="active-trades-count">0</span> Active)</h3>
+        <button onclick="refillDemoAccount()" class="btn-demo-fancy px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Refill Demo</button>
+      </div>
+      <div id="client-trades-list" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ==================== CLIENT VIEW 2: P2P BUY / SELL & ESCROW RELEASE ==================== -->
+<section id="client-view-p2p" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 lg:p-6 space-y-5">
+  <div class="bg-cardBg border border-emerald-500/40 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-upGreen/20 text-upGreen text-[10px] font-black uppercase">P2P Escrow Protected</span>
+        <span class="text-xs font-mono text-yellow-400 font-bold">1 USD / USDT = ₹90.00 INR</span>
+      </div>
+      <h2 class="text-xl font-black text-textMain mt-1">P2P Trading Marketplace (INR ⇄ USDT BEP-20)</h2>
+      <p class="text-xs text-textMuted">Buy or Sell funds directly with other users at ₹90/USD. Seller releases funds after INR/BEP-20 payment.</p>
+    </div>
+
+    <div class="flex items-center gap-2 bg-elevatedBg p-1.5 rounded-2xl border border-lineBorder text-xs font-extrabold">
+      <button onclick="switchP2PSubTab('market')" id="p2p-tab-market" class="btn-3d-shine px-4 py-2 rounded-xl bg-upGreen text-slate-950">Buy / Sell Market</button>
+      <button onclick="switchP2PSubTab('post')" id="p2p-tab-post" class="px-4 py-2 rounded-xl text-emerald-300">+ Post Ad</button>
+      <button onclick="switchP2PSubTab('orders')" id="p2p-tab-orders" class="px-4 py-2 rounded-xl text-emerald-300">
+        My Orders (<span id="p2p-active-order-badge">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <div id="p2p-view-market" class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 bg-cardBg border border-lineBorder p-1.5 rounded-2xl text-xs font-black">
+        <button onclick="setP2PMarketSide('BUY')" id="p2p-side-buy" class="btn-3d-shine px-5 py-2 rounded-xl bg-upGreen text-slate-950">BUY USDT / Funds</button>
+        <button onclick="setP2PMarketSide('SELL')" id="p2p-side-sell" class="px-5 py-2 rounded-xl text-red-400">SELL USDT / Funds</button>
+      </div>
+
+      <select id="p2p-filter-method" onchange="renderP2PAds()" class="px-4 py-2.5 rounded-xl bg-cardBg border border-lineBorder text-xs font-bold text-textMain">
+        <option value="ALL">All Payment Methods (INR / BEP-20)</option>
+        <option value="PhonePe / GPay UPI">PhonePe / GPay UPI (INR)</option>
+        <option value="USDT BEP-20">USDT BEP-20 Wallet</option>
+      </select>
+    </div>
+
+    <div id="p2p-ads-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+
+  <div id="p2p-view-post" class="hidden max-w-3xl bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-4">
+    <h3 class="text-lg font-black text-textMain">Create New P2P Buy / Sell Offer</h3>
+    <form onsubmit="createP2PAd(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div>
+        <label class="block font-semibold text-textMuted mb-1">Offer Type</label>
+        <select id="p2p-post-type" class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-bold text-textMain">
+          <option value="SELL">I want to SELL my Real Balance (Receive INR @ ₹90 / BEP-20)</option>
+          <option value="BUY">I want to BUY Real Balance (Pay INR @ ₹90 / BEP-20)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold text-textMuted mb-1">Total Amount (USD $ / USDT)</label>
+        <input id="p2p-post-amount" type="number" min="5" step="1" required placeholder="e.g. 100 ($100 = ₹9,000)"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+      </div>
+      <div>
+        <label class="block font-semibold text-textMuted mb-1">Rate (INR ₹ per 1 USDT / USD)</label>
+        <input id="p2p-post-rate" type="number" min="70" max="150" step="0.1" value="90.0" required
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+      </div>
+      <div>
+        <label class="block font-semibold text-textMuted mb-1">Payment Method</label>
+        <select id="p2p-post-method" class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain">
+          <option value="PhonePe / GPay UPI">PhonePe / GPay UPI (INR)</option>
+          <option value="USDT BEP-20">USDT BEP-20 (BSC)</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block font-semibold text-textMuted mb-1">Your Payment Details (PhonePe/GPay UPI ID or BEP-20 Address)</label>
+        <input id="p2p-post-payment-info" type="text" required placeholder="e.g. myupi@ybl or 0xYourBep20Address..."
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+      </div>
+      <div class="sm:col-span-2">
+        <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+          Publish P2P Offer Live
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div id="p2p-view-orders" class="hidden space-y-3">
+    <div id="p2p-orders-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+  </div>
+</section>
+
+<!-- ==================== CLIENT VIEW 3: SILVER CARD, USER-TO-USER TRANSFER, DEPOSIT & WITHDRAW ==================== -->
+<section id="client-view-wallet" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 lg:p-6 space-y-5">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <!-- Silver Card -->
+    <div class="lg:col-span-5 silver-debit-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="silver-chip w-10 h-7 rounded-md"></div>
+          <div>
+            <span class="text-xs font-black tracking-widest uppercase text-slate-900 block">Quick Trade Platinum</span>
+            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-600">3D Silver Edition</span>
+          </div>
+        </div>
+        <button onclick="toggleDisplayCurrency()" class="btn-usd-inr px-3 py-1.5 rounded-xl font-mono font-extrabold text-xs">
+          💱 USD to INR
+        </button>
+      </div>
+
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Available Real Balance</p>
+        <p id="wallet-card-primary-bal" class="text-4xl font-mono font-black tracking-tight text-slate-950 mt-0.5">₹0.00</p>
+        <p id="wallet-card-secondary-bal" class="text-xs font-mono font-bold text-slate-700 mt-1">Equivalent: $0.00 USD (1 USD = ₹90)</p>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-slate-400/50 text-xs font-mono text-slate-900">
+        <div>
+          <div class="text-[9px] font-bold uppercase text-slate-600">Card Holder</div>
+          <div id="wallet-card-holder" class="font-sans font-black uppercase tracking-wide text-slate-950">TRADER</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[9px] font-bold uppercase text-slate-600">Silver Card No.</div>
+          <div id="wallet-card-number" class="font-extrabold">4532 •••• •••• 8842</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User-to-User Direct Transfer + Currency Boxes -->
+    <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-cardBg border border-slate-400/30 rounded-2xl p-4 space-y-1">
+          <p class="text-xs font-semibold text-textMuted">Indian Rupee (INR @ ₹90/$)</p>
+          <p id="wallet-inr-box" class="text-2xl font-mono font-black text-upGreen">₹0.00</p>
+          <p class="text-[11px] text-textMuted">PhonePe • GPay • P2P</p>
+        </div>
+        <div class="bg-cardBg border border-slate-400/30 rounded-2xl p-4 space-y-1">
+          <p class="text-xs font-semibold text-textMuted">US Dollar / USDT</p>
+          <p id="wallet-usd-box" class="text-2xl font-mono font-black text-textMain">$0.00</p>
+          <p class="text-[11px] text-textMuted">Withdrawals: USDT BEP-20 Only</p>
+        </div>
+      </div>
+
+      <div class="bg-cardBg border border-sky-500/40 rounded-3xl p-5 space-y-3 shadow-lg">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-black text-textMain">⚡ Instant User-to-User Fund Transfer</h2>
+            <p class="text-xs text-textMuted">Send Real Balance directly to any registered Quick Trade user.</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 text-[10px] font-black">0% FEE</span>
+        </div>
+
+        <form onsubmit="submitUserToUserTransfer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">Recipient Phone / Email</label>
+            <input id="p2p-transfer-recipient" type="text" required placeholder="e.g. +91 9876543210"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+          </div>
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">Amount (USD $)</label>
+            <input id="p2p-transfer-amount" type="number" min="1" step="0.5" required placeholder="e.g. 25"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+          </div>
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">Note & Send</label>
+            <div class="flex gap-2">
+              <input id="p2p-transfer-note" type="text" placeholder="Note"
+                class="flex-1 px-3 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+              <button type="submit" class="btn-3d-forex px-4 py-2.5 rounded-2xl font-extrabold text-xs shrink-0">
+                Send
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deposit & Withdraw Columns -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-textMain">Deposit Funds (1 USD = ₹90)</h2>
+        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-upGreen/15 text-upGreen">Super Admin Verified</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-extrabold">
+        <button type="button" onclick="selectDepositMethod('USDT')" data-dmethod="USDT"
+          class="dmethod-btn btn-3d-shine py-2.5 px-2 rounded-2xl bg-upGreen text-slate-950 flex items-center justify-center gap-1">
+          <span>₮ USDT BEP-20</span>
+        </button>
+        <button type="button" id="dep-btn-phonepe" onclick="selectDepositMethod('PhonePe')" data-dmethod="PhonePe"
+          class="dmethod-btn py-2.5 px-2 rounded-2xl bg-elevatedBg border border-lineBorder text-textMain">
+          <span>पे PhonePe</span>
+        </button>
+        <button type="button" id="dep-btn-gpay" onclick="selectDepositMethod('GPay')" data-dmethod="GPay"
+          class="dmethod-btn py-2.5 px-2 rounded-2xl bg-elevatedBg border border-lineBorder text-textMain">
+          <span>G Google Pay</span>
+        </button>
+      </div>
+
+      <div id="deposit-gateway-box" class="bg-elevatedBg border border-lineBorder rounded-2xl p-4 text-xs space-y-1.5"></div>
+
+      <form onsubmit="submitDepositRequest(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Deposit Amount (USD $ — $1 = ₹90 INR)</label>
+          <input id="dep-amount" type="number" min="10" step="1" required placeholder="e.g. 100 ($100 = ₹9,000)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">UTR / TxHash / Payment Ref No.</label>
+          <input id="dep-ref" type="text" required placeholder="Enter payment transaction reference ID"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+          Submit Deposit Request
+        </button>
+      </form>
+    </div>
+
+    <!-- WITHDRAWALS AVAILABLE ONLY VIA USDT BEP-20 & KYC VERIFIED USERS -->
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-textMain">Withdraw Funds (BEP-20 Only)</h2>
+        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-upGreen">USDT BEP-20 Only</span>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-elevatedBg border border-lineBorder text-xs text-textMuted space-y-1">
+        <p class="font-bold text-textMain">Withdrawal Channel: USDT (BEP-20 BSC Network Only)</p>
+        <p>KYC Verification is <strong class="text-upGreen">mandatory</strong> for withdrawals. Selling rate: <strong class="text-yellow-400">1 USD = ₹90 INR</strong>.</p>
+        <p id="withdraw-kyc-alert" class="font-bold text-red-400 pt-0.5"></p>
+      </div>
+
+      <form onsubmit="submitWithdrawRequest(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Withdrawal Method (Locked to BEP-20)</label>
+          <select id="with-method" disabled
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-emerald-500/40 text-sm font-bold text-upGreen opacity-100">
+            <option value="USDT BEP-20" selected>₮ USDT (BEP-20 BSC) — ONLY AVAILABLE METHOD</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Withdraw Amount (USD $ • $1 = ₹90)</label>
+          <input id="with-amount" type="number" min="10" step="1" required placeholder="e.g. 50 ($50 = ₹4,500)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Destination USDT BEP-20 Wallet Address (0x...)</label>
+          <input id="with-destination" type="text" required placeholder="e.g. 0xYourBep20WalletAddress..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+        </div>
+        <button type="submit" class="btn-3d-red w-full py-3 rounded-2xl font-extrabold text-sm">
+          Request USDT BEP-20 Withdrawal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="bg-cardBg border border-lineBorder rounded-3xl p-5">
+    <h3 class="text-xs font-extrabold uppercase tracking-wider text-textMuted mb-3">Card & Transfer History</h3>
+    <div id="client-tx-history" class="space-y-2 text-xs"></div>
+  </div>
+</section>
+
+<!-- ==================== CLIENT VIEW 4: KYC VERIFICATION ==================== -->
+<section id="client-view-kyc" class="hidden flex-1 max-w-4xl w-full mx-auto p-4 lg:p-6">
+  <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between border-b border-lineBorder pb-3">
+      <div>
+        <h2 class="text-xl font-black text-textMain">Identity Verification (KYC)</h2>
+        <p class="text-xs text-textMuted mt-0.5">Required for KYC-verified USDT BEP-20 withdrawals</p>
+      </div>
+      <span id="kyc-status-banner" class="px-3 py-1 rounded-full text-xs font-extrabold bg-yellow-500/15 text-yellow-300">UNVERIFIED</span>
+    </div>
+
+    <form onsubmit="submitClientKyc(event)" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Full Legal Name (As on ID)</label>
+          <input id="kyc-fullname" type="text" required placeholder="Enter full legal name"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Document Type</label>
+          <select id="kyc-doctype" class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain">
+            <option value="National ID / PAN">National ID / PAN Card</option>
+            <option value="Passport">International Passport</option>
+            <option value="Driving License">Driving License</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-textMuted mb-1">Government ID Number</label>
+        <input id="kyc-docnum" type="text" required placeholder="Enter ID Card / Passport Number"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-elevatedBg border border-dashed border-lineBorder space-y-1.5">
+          <label class="block text-xs font-bold text-textMain">1. Front ID Photo</label>
+          <input id="kyc-front-file" type="file" accept="image/*" class="text-xs text-textMuted w-full" />
+        </div>
+        <div class="p-4 rounded-2xl bg-elevatedBg border border-dashed border-lineBorder space-y-1.5">
+          <label class="block text-xs font-bold text-textMain">2. Live Selfie with ID</label>
+          <input id="kyc-selfie-file" type="file" accept="image/*" class="text-xs text-textMuted w-full" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-3d-shine w-full py-3.5 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+        Submit KYC Documents
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ==================== CLIENT VIEW 5: HELPDESK ==================== -->
+<section id="client-view-helpdesk" class="hidden flex-1 max-w-4xl w-full mx-auto p-4 lg:p-6 space-y-5">
+  <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-4">
+    <h2 class="text-xl font-black text-textMain"><span class="brand-name-text">Quick Trade</span> 24/7 Support Desk</h2>
+    <p class="text-xs text-textMuted">Need help with P2P disputes, deposits, BEP-20 withdrawals, KYC, or Silver Card? Message our support desk.</p>
+    <form onsubmit="submitSupportTicket(event)" class="space-y-3">
+      <input id="ticket-subject" type="text" required placeholder="Subject (e.g., P2P Order Dispute / Deposit UTR)"
+        class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+      <textarea id="ticket-message" rows="3" required placeholder="Write your message here..."
+        class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain"></textarea>
+      <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-xs">
+        Send Ticket to Support
+      </button>
+    </form>
+  </div>
+
+  <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-3">
+    <h3 class="text-xs font-extrabold uppercase text-textMuted">Your Conversations</h3>
+    <div id="client-tickets-list" class="space-y-2.5 text-xs"></div>
+  </div>
+</section>
+
+<!-- ==================== CLIENT VIEW 6: USER PROFILE ==================== -->
+<section id="client-view-profile" class="hidden flex-1 max-w-4xl w-full mx-auto p-4 lg:p-6">
+  <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-5 shadow-xl">
+    <div class="silver-debit-card rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="silver-chip w-9 h-6 rounded-md"></div>
+          <span class="text-xs font-black uppercase tracking-widest text-slate-900">Quick Trade Silver</span>
+        </div>
+        <button onclick="toggleDisplayCurrency()" class="btn-usd-inr px-3 py-1 rounded-xl font-mono font-extrabold text-xs">
+          💱 USD to INR
+        </button>
+      </div>
+      <div>
+        <div class="text-[10px] font-bold uppercase text-slate-600">Real Balance</div>
+        <div id="profile-card-primary" class="text-3xl font-mono font-black text-slate-950">₹0.00</div>
+        <div id="profile-card-secondary" class="text-xs font-mono font-bold text-slate-700">≈ $0.00 USD</div>
+      </div>
+      <div class="flex items-center justify-between pt-2.5 border-t border-slate-400/50 text-xs font-mono text-slate-900">
+        <span id="profile-page-name" class="font-sans font-black uppercase text-slate-950">TRADER</span>
+        <span id="profile-page-id" class="font-bold">---</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+        <div class="text-textMuted">Registered Contact</div>
+        <div id="profile-page-contact" class="font-bold text-sm text-textMain mt-0.5">---</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+        <div class="text-textMuted">KYC & Account Status</div>
+        <div class="font-extrabold text-sm text-upGreen mt-0.5"><span id="profile-page-kyc">UNVERIFIED</span> • <span id="profile-page-status">ACTIVE</span></div>
+      </div>
+      <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+        <div class="text-textMuted">Demo Balance</div>
+        <div id="profile-page-demo" class="font-mono font-extrabold text-sm text-textMain mt-0.5">₹9,00,000</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+        <div class="text-textMuted">Real Balance (INR @ ₹90 / USD)</div>
+        <div id="profile-page-real" class="font-mono font-extrabold text-sm text-upGreen mt-0.5">₹0.00 / $0.00</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 pt-1">
+      <button onclick="switchClientView('wallet')" class="btn-3d-shine py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-xs">Silver Card</button>
+      <button onclick="switchClientView('p2p')" class="btn-3d-forex py-3 rounded-2xl font-extrabold text-xs">P2P Market</button>
+      <button onclick="logoutSession()" class="btn-3d-red py-3 rounded-2xl font-extrabold text-xs">Sign Out</button>
+    </div>
+  </div>
+</section>
+    <div class="flex items-center gap-2">
+      <button onclick="openSupabaseModal()" class="btn-3d-shine px-3 py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-extrabold">
+        Supabase DB
+      </button>
+      <button onclick="toggleColorMode()" class="px-3 py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-extrabold flex items-center gap-1.5">
+        <span class="theme-icon-slot"></span>
+      </button>
+      <button onclick="logoutSession()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold">
+        Exit Admin
+      </button>
+    </div>
+  </div>
+
+  <div class="max-w-[1680px] mx-auto mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold">
+    <button onclick="switchAdminTab('dashboard')" data-atab="dashboard" class="atab-btn px-3.5 py-2 rounded-xl bg-upGreen text-slate-950 shrink-0">Overview & KPIs</button>
+    <button onclick="switchAdminTab('p2p')" data-atab="p2p" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">P2P Control & Disputes</button>
+    <button onclick="switchAdminTab('users')" data-atab="users" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">Users & Passwords</button>
+    <button onclick="switchAdminTab('finance')" data-atab="finance" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">Deposits & Withdrawals</button>
+    <button onclick="switchAdminTab('kyc')" data-atab="kyc" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">KYC Approvals</button>
+    <button onclick="switchAdminTab('admins')" data-atab="admins" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">Admin Create & Remove</button>
+    <button onclick="switchAdminTab('settings')" data-atab="settings" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">Brand, Gateways & Maintenance</button>
+    <button onclick="switchAdminTab('helpdesk')" data-atab="helpdesk" class="atab-btn px-3.5 py-2 rounded-xl bg-emerald-950/60 text-emerald-300 shrink-0">Helpdesk Tickets</button>
+  </div>
+</header>
+
+<main class="flex-1 max-w-[1680px] w-full mx-auto p-4 lg:p-6 space-y-6">
+  <!-- ADMIN TAB 1: DASHBOARD KPIs -->
+  <section id="admin-tab-dashboard" class="space-y-5">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="bg-cardBg border border-lineBorder rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-textMuted uppercase">Total Users</p>
+        <p id="kpi-total-users" class="text-2xl font-black font-mono text-textMain mt-1">0</p>
+      </div>
+      <div class="bg-cardBg border border-lineBorder rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-textMuted uppercase">Total Real Balances</p>
+        <p id="kpi-total-real" class="text-2xl font-black font-mono text-upGreen mt-1">$0</p>
+      </div>
+      <div class="bg-cardBg border border-lineBorder rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-textMuted uppercase">Pending Deposits</p>
+        <p id="kpi-pending-dep" class="text-2xl font-black font-mono text-upGreen mt-1">0</p>
+      </div>
+      <div class="bg-cardBg border border-lineBorder rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-textMuted uppercase">Pending Withdrawals</p>
+        <p id="kpi-pending-with" class="text-2xl font-black font-mono text-red-400 mt-1">0</p>
+      </div>
+      <div class="bg-cardBg border border-lineBorder rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-textMuted uppercase">Active P2P Orders</p>
+        <p id="kpi-active-p2p" class="text-2xl font-black font-mono text-sky-400 mt-1">0</p>
+      </div>
+      <div class="bg-cardBg border border-lineBorder rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-textMuted uppercase">Open Tickets</p>
+        <p id="kpi-open-tickets" class="text-2xl font-black font-mono text-emerald-200 mt-1">0</p>
+      </div>
+    </div>
+
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-black text-textMain">Live Market Bias & Indian Stock / FX Payout Control</h3>
+          <p class="text-xs text-textMuted">Fixed-time expiry supported: 1 minute to 24 hours. Rate: 1 USD = ₹90 INR.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-bold text-textMuted">Market Trend Bias:</span>
+          <select id="admin-market-bias" onchange="updateMarketBias(this.value)" class="px-3 py-1.5 rounded-xl bg-elevatedBg border border-lineBorder font-bold text-textMain">
+            <option value="normal">Normal Market</option>
+            <option value="bullish">Bullish Bias (Upward)</option>
+            <option value="bearish">Bearish Bias (Downward)</option>
+            <option value="volatile">High Volatility</option>
+          </select>
+        </div>
+      </div>
+      <div id="admin-assets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB: P2P CONTROL & DISPUTES -->
+  <section id="admin-tab-p2p" class="hidden space-y-5">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-black text-textMain">Admin P2P Escrow & Order Control</h3>
+          <p class="text-xs text-textMuted">Monitor all user P2P trades (INR @ ₹90/USD & USDT BEP-20), force release escrow to Buyer, or refund Seller.</p>
+        </div>
+        <button onclick="toggleP2PSystemStatus()" id="btn-admin-p2p-toggle" class="btn-3d-shine px-4 py-2 rounded-xl bg-upGreen text-slate-950 font-extrabold text-xs">
+          P2P Market: ENABLED
+        </button>
+      </div>
+
+      <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Live & Completed P2P Orders</h4>
+      <div id="admin-p2p-orders-list" class="space-y-3"></div>
+
+      <h4 class="text-xs font-extrabold uppercase tracking-wider text-upGreen pt-3 border-t border-lineBorder">Active User P2P Buy / Sell Ads</h4>
+      <div id="admin-p2p-ads-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB 2: USERS MANAGEMENT -->
+  <section id="admin-tab-users" class="hidden space-y-4">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-textMain">All Registered Users</h3>
+          <p class="text-xs text-textMuted">Manage users, credit real balance, or block/unblock accounts.</p>
+        </div>
+        <input id="admin-user-search" type="text" oninput="renderAdminUsers()" placeholder="Search name, phone, email, ID..."
+          class="px-3.5 py-2 rounded-xl bg-elevatedBg border border-lineBorder text-xs text-textMain w-full sm:w-64" />
+      </div>
+      <div id="admin-users-list" class="space-y-2.5"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB 3: DEPOSITS & WITHDRAWALS -->
+  <section id="admin-tab-finance" class="hidden space-y-4">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-black text-textMain">Deposit & USDT BEP-20 Withdrawal Requests</h3>
+          <p class="text-xs text-emerald-400 font-semibold">Super Admin approves or rejects deposits & BEP-20 withdrawals.</p>
+        </div>
+        <span id="finance-permission-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-upGreen/15 text-upGreen">Super Admin Control</span>
+      </div>
+      <div id="admin-finance-list" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB 4: KYC APPROVALS -->
+  <section id="admin-tab-kyc" class="hidden space-y-4">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-textMain">KYC Verification Queue</h3>
+          <p class="text-xs text-textMuted">Approve or reject user KYC submissions to unlock USDT BEP-20 withdrawals.</p>
+        </div>
+      </div>
+      <div id="admin-kyc-list" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB 5: ADMIN CREATE & REMOVE -->
+  <section id="admin-tab-admins" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <h3 class="text-lg font-black text-textMain">Create New Admin</h3>
+      <form onsubmit="createNewAdminAccount(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Admin Display Name</label>
+          <input id="new-admin-name" type="text" required placeholder="e.g. Support Manager"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Admin Login ID</label>
+          <input id="new-admin-id" type="text" required placeholder="e.g. manager01"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Admin Password</label>
+          <input id="new-admin-pass" type="password" required minlength="4" placeholder="Create strong password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Admin Role</label>
+          <select id="new-admin-role" class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm text-textMain">
+            <option value="Sub Admin">Sub Admin</option>
+            <option value="Helpdesk Moderator">Helpdesk Moderator</option>
+            <option value="Super Admin">Super Admin (Full Control)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-3d-shine w-full py-3 rounded-xl bg-upGreen text-slate-950 font-extrabold text-sm">
+          + Create Admin Account
+        </button>
+      </form>
+    </div>
+
+    <div class="lg:col-span-2 bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-3">
+      <h3 class="text-lg font-black text-textMain">Active Administrator Accounts</h3>
+      <div id="admin-accounts-list" class="space-y-2.5"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB 6: BRAND TITLE, PAYMENT GATEWAY ON/OFF BUTTONS & MAINTENANCE -->
+  <section id="admin-tab-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <h3 class="text-lg font-black text-textMain">Website Title, PhonePe & Google Pay ON/OFF</h3>
+
+      <!-- PHONEPE & GOOGLE PAY ON/OFF CONTROLS -->
+      <div class="p-4 rounded-2xl bg-elevatedBg border border-emerald-500/30 space-y-3">
+        <div class="text-xs font-black uppercase tracking-wider text-upGreen">Deposit Gateway Switches (ON / OFF)</div>
+
+        <div class="flex items-center justify-between py-2 border-b border-lineBorder">
+          <div>
+            <p class="text-sm font-extrabold text-textMain">पे PhonePe Gateway</p>
+            <p class="text-[11px] text-textMuted">Toggle PhonePe deposit availability for users</p>
+          </div>
+          <button id="btn-toggle-phonepe" type="button" onclick="toggleGatewayButton('phonepeEnabled')"
+            class="px-4 py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-black">
+            PHONEPE: ON
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <p class="text-sm font-extrabold text-textMain">G Google Pay Gateway</p>
+            <p class="text-[11px] text-textMuted">Toggle Google Pay deposit availability for users</p>
+          </div>
+          <button id="btn-toggle-gpay" type="button" onclick="toggleGatewayButton('gpayEnabled')"
+            class="px-4 py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-black">
+            GOOGLE PAY: ON
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-1">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Platform & Admin Title Name</label>
+          <div class="flex gap-2">
+            <input id="set-brand-title" type="text" value="Quick Trade"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm font-bold text-textMain" />
+            <button onclick="saveBrandTitle()" class="btn-3d-shine px-4 py-2.5 rounded-xl bg-upGreen text-slate-950 font-extrabold text-xs">
+              Update Title
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-lineBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-extrabold text-textMain">Maintenance Mode</p>
+              <p class="text-xs text-textMuted">Locks client website with maintenance notice</p>
+            </div>
+            <button id="btn-toggle-maintenance" onclick="toggleMaintenanceMode()"
+              class="px-4 py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-extrabold">
+              OFF
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-textMuted mb-1">Maintenance Announcement Message</label>
+            <textarea id="set-maintenance-msg" rows="2"
+              class="w-full px-3.5 py-2 rounded-xl bg-elevatedBg border border-lineBorder text-xs text-textMain"></textarea>
+            <button onclick="saveMaintenanceMessage()" class="mt-2 px-4 py-2 rounded-xl bg-upGreen text-slate-950 font-extrabold text-xs">
+              Save Maintenance Text
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-4">
+      <h3 class="text-lg font-black text-textMain">Receiving Payment Gateways (1 USD = ₹90)</h3>
+      <form onsubmit="savePaymentGateways(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">PhonePe UPI ID</label>
+          <input id="set-upi-id" type="text" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">Google Pay (GPay) UPI ID</label>
+          <input id="set-gpay-id" type="text" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-1">USDT BEP-20 Wallet Address (Deposit & Withdraw)</label>
+          <input id="set-bep20-addr" type="text" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+        </div>
+        <button type="submit" class="btn-3d-shine w-full py-3 rounded-xl bg-upGreen text-slate-950 font-extrabold text-sm">
+          Save All Payment Gateways
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADMIN TAB 7: HELPDESK TICKETS -->
+  <section id="admin-tab-helpdesk" class="hidden">
+    <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-3">
+      <h3 class="text-lg font-black text-textMain">Client Helpdesk Tickets</h3>
+      <div id="admin-tickets-list" class="space-y-3 max-h-[560px] overflow-y-auto"></div>
+    </div>
+  </section>
+</main>
